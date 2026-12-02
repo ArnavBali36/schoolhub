@@ -545,18 +545,34 @@ def fold_plan(marks, today):
     return tid, days, day_runs(ledger_days(marks, tid, LEDGER_LIMIT) + days) + unread
 
 
+def old_sub_checks(marks, today):
+    """The marks of things checked in a workout (SUB_CHECK) of a day more than FOLD_AFTER days past.
+    Nothing reads them once the day is history: its own ✓ says whether the workout was done."""
+    cut = days_ago(today, FOLD_AFTER)
+    return [k for k in marks if type(k) is str and (m := SUB_CHECK.fullmatch(k)) and m.group(2) < cut]
+
+
 def tidy_daily(today=None):
-    """Run after a daily task's ✓ is stored, with LOCK held: folds what fold_plan says, if anything.
+    """Run after a daily task's ✓ is stored, with LOCK held: folds what fold_plan says, if anything,
+    and takes away the things checked in a workout of a day more than a week past.
 
     The marks are read from the shared database itself, never from the local copy (which may lack
     days the ledger there already holds), and nothing is folded when it cannot be read. The ledger
     is written first and read back, and only the marks of days it then holds are removed: a
     failure in between leaves a day in both, which every reader counts once, and a later fold
-    finishes the job. It never raises: the ✓ that set it off is stored whatever happens here."""
+    finishes the job. The old things checked go in the same request as the folded days, or in one
+    of their own when nothing folds. It never raises: the ✓ that set it off is stored whatever
+    happens here."""
     try:
         marks = fresh("marks")
-        plan = fold_plan(marks, today or date.today()) if marks is not None else None
+        if marks is None:
+            return
+        today = today or date.today()
+        subs = old_sub_checks(marks, today)
+        plan = fold_plan(marks, today)
         if not plan:
+            if subs:
+                remove_all("marks", subs)
             return
         tid, days, runs = plan
         ledger = marks.get(tid + LEDGER)
@@ -569,7 +585,7 @@ def tidy_daily(today=None):
         if after is None:
             return
         held = set(ledger_days(after, tid, LEDGER_LIMIT))
-        gone = [f"{tid}@{day}" for day in days if day in held]
+        gone = [f"{tid}@{day}" for day in days if day in held] + subs
         if gone:
             remove_all("marks", gone)
     except Exception as e:  # the ✓ is stored; the fold waits for the next one
@@ -598,6 +614,64 @@ def clean_repeat(given):
     return {"days": sorted(set(days)), "until": until}, None
 
 
+# ---------- workouts ----------
+#
+# A task that repeats may carry a workout: for each weekday it is on, a session with a title ("Upper")
+# and the things to do in it, each a name and a detail ("Incline bench", "3 x 6-10"). The page
+# names the day's item after the session and shows its checklist; each thing checked is an ordinary
+# mark under "<task id>@<day>~<n>" (n counts from 0 in that day's session), and the day's own ✓ is
+# the workout done, so a run of days counts it as any daily ✓. The public site (QuantPrep's
+# schoolPublic.ts) and the phone view (vercel/api/state.js) clean a workout as clean_workout does,
+# and tests/workout_vectors.json holds all three to the same answers.
+WORKOUT_DAYS = tuple(str(d) for d in range(7))
+WORKOUT_TITLE, WORKOUT_NAME, WORKOUT_DETAIL, WORKOUT_ITEMS = 60, 120, 80, 20
+# A thing checked in a workout: the day's ✓ with the thing's place after a ~. Kept for a week like a
+# daily ✓, then taken away (tidy_daily): the day's ✓ is what lasts.
+SUB_CHECK = re.compile(r"(task:[a-z0-9]{8,32})@([0-9]{4}-[0-9]{2}-[0-9]{2})~([0-9]{1,2})")
+
+
+def workout_text(v, limit):
+    """A workout's string: trimmed and cut to its limit; None (missing or null) is empty, and
+    anything else that is not a string answers None, which the caller refuses."""
+    if v is None:
+        return ""
+    return v.strip()[:limit] if isinstance(v, str) else None
+
+
+def clean_workout(given):
+    """A task's workout as stored, or None for none. Returns (workout, error). Its days are checked
+    before its sessions, so that the order a client sends them in never changes the answer."""
+    if given is None:
+        return None, None
+    if not isinstance(given, dict):
+        return None, "workout must be an object"
+    sessions = given.get("sessions")
+    if not isinstance(sessions, dict) or not sessions:
+        return None, "workout needs at least one day's session"
+    if any(day not in WORKOUT_DAYS for day in sessions):
+        return None, "a workout's day is a weekday from 0 (Sunday) to 6"
+    bad = "a workout's session must be an object with a title and items"
+    out = {}
+    for day in sorted(sessions, key=int):
+        s = sessions[day]
+        if not isinstance(s, dict):
+            return None, bad
+        title, items = workout_text(s.get("title"), WORKOUT_TITLE), s.get("items")
+        if title is None or not (items is None or isinstance(items, list)):
+            return None, bad
+        kept = []
+        for item in items or []:
+            if not isinstance(item, dict):
+                return None, bad
+            name, detail = workout_text(item.get("name"), WORKOUT_NAME), workout_text(item.get("detail"), WORKOUT_DETAIL)
+            if name is None or detail is None:
+                return None, bad
+            if name:
+                kept.append({"name": name, "detail": detail})
+        out[day] = {"title": title or "Workout", "items": kept[:WORKOUT_ITEMS]}
+    return {"sessions": out}, None
+
+
 def clean_task(body, existing):
     """Validate a task from the dashboard form. Returns (task, error)."""
     name = str(body.get("name") or "").strip()[:200]
@@ -609,7 +683,14 @@ def clean_task(body, existing):
             datetime.fromisoformat(str(due).replace("Z", "+00:00"))
         except ValueError:
             return None, "due_at must be an ISO date"
-    repeat, error = clean_repeat(body.get("repeat"))
+    workout, error = clean_workout(body.get("workout"))
+    if error:
+        return None, error
+    given = body.get("repeat")
+    if workout:
+        # A workout repeats on the days of its sessions, whatever days were sent; its last day is kept.
+        given = {"days": [int(d) for d in workout["sessions"]], "until": given.get("until") if isinstance(given, dict) else None}
+    repeat, error = clean_repeat(given)
     if error:
         return None, error
     if repeat:
@@ -628,6 +709,7 @@ def clean_task(body, existing):
         "updated_at": stamp,
         # Only on a task that repeats, so every other task is stored as it always was.
         **({"repeat": repeat} if repeat else {}),
+        **({"workout": workout} if workout else {}),
     }, None
 
 

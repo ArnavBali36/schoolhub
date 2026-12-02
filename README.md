@@ -30,6 +30,9 @@ put them yourself, and writes a static page you open in your browser. Everything
   with a ✓ of that day alone, and stays out of the list by date. On its other days, and once it has
   ended, it waits under **Show done**, where you can edit or delete it. See
   [Runs of days](#runs-of-days).
+- **Workouts**: tick **A workout** under the repeat for a plan of each day of the week, each day's
+  session with its exercises and their sets, checked off one by one under the day's item. See
+  [Workouts](#workouts).
 - **Notes**: the notepad button in the bar opens a small window of short text notes, saved as you
   type (`state/notes.json`).
 - **Undo and redo** for everything you change: **Cmd+Z** (or Ctrl+Z) takes back the last change to a
@@ -218,6 +221,35 @@ its **Daily** card, with a ✓ for today that saves through `POST /api/mark` lik
   `@qp/shared`, and both are held to the same cases (`tests/daily_vectors.json`, of which QuantPrep
   keeps an exact copy).
 
+## Workouts
+
+A task that repeats can be a workout. In the task form, under **Repeat it every day**, tick **A
+workout**: a line for each day of the week takes the place of the days to choose. Open a day to give
+it a session (a title such as "Upper") and its exercises, each a name and a detail such as "3 x
+6-10"; **Same as…** copies another day's, and a day left empty is a rest day. The days with a session
+are the days it shows on. Change the plan later in the same form (the drawer's **Edit**).
+
+- On its days the item under **Daily** is named for the day's session ("Gym · Upper"), says how far
+  it has got ("3 of 6") and has its checklist on a tray under the row, open until the workout is
+  done and folded once it is (a tap on the tray's line folds or opens it). Done, it stays in the
+  list for the rest of the day, unlike other ticked items, which wait under **Show done**. The
+  drawer has the same checklist. On a phone each exercise is a full-width line, 44 px tall, easy to
+  tick mid-set.
+- The last exercise checked marks the day done: that is the day's ✓, so the workout counts in the
+  [run of days](#runs-of-days) as any daily ✓, on QuantPrep's Dashboard too. Unchecking one takes the
+  day's ✓ away; the item's own ✓ checks every exercise and marks the day, and taken away clears them.
+  Each is one change: one toast with **Undo**, and one step for **Cmd+Z**.
+- Each exercise checked is an ordinary mark, `<task id>@<day>~<n>` (`n` counts from 0 in that day's
+  session), saved through `POST /api/mark` like any ✓: there is no request of its own. `server.py`
+  takes away the marks of exercises whose day is more than a week past, when it folds old ✓ marks
+  (and the day's ✓ is what lasts); a sync bakes them into `data.js` with the daily marks.
+- A task's `workout` is `{"sessions": {"<weekday 0-6, 0 is Sunday>": {"title": …, "items": [{"name":
+  …, "detail": …}]}}}`: a title of at most 60 characters ("Workout" when empty), at most 20 items, a
+  name of at most 120 (an item with none is left out) and a detail of at most 80. A task with a
+  workout always repeats, on its sessions' days (its last day is kept). `server.py`, the phone view
+  and QuantPrep's public site clean it alike and refuse the same things in the same words, all held to
+  `tests/workout_vectors.json` (QuantPrep keeps an exact copy).
+
 ## Keys
 
 Everything on the page can be reached from the keyboard. Press **?** for the list on the page
@@ -287,8 +319,10 @@ is still never cached by the browser (it is only no longer waited for: `<script 
 
 ## Light and dark
 
-The button at the right of the header steps through **System**, **Light** and **Dark**. System
-follows your Mac's appearance, and changes with it while the page is open. The choice is saved in
+The button at the right of the header opens a menu of **System**, **Light**, **Dark**, **Night**
+(the system's colours, every colour a red with no blue from 9 PM to midnight) and **Red** (red all
+day), the same five in every app of the platform. System follows your Mac's appearance, and changes
+with it while the page is open. The choice is saved in
 the browser (localStorage `qp.theme`), and a change in one tab applies to every other open tab of
 the same address. `theme-init.js` sets the theme before the page first paints, so it never flashes
 the other one, and `bar.js` fills in the header (the theme button, the view you were on) before it

@@ -69,6 +69,40 @@ function dailyGuard(id, done, today) {
   return realDay(day) && day < cut ? 'keep' : null;
 }
 
+// ---- workouts ----
+// A task that repeats may carry a workout: for each weekday it is on, a session's title and the
+// things to do in it, each a name and a detail. Cleaned as server.py's clean_workout cleans it, and
+// tests/workout_vectors.json holds both (and QuantPrep's public site) to the same answers: Python's
+// strip() and lengths counted in characters, never in UTF-16 halves of one.
+const PY_SPACE = '[\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]';
+const PY_STRIP = new RegExp(`^${PY_SPACE}+|${PY_SPACE}+$`, 'g');
+const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+// A string trimmed and cut; null or missing is empty; anything else is null, which is refused.
+const workoutText = (v, max) => v == null ? '' : typeof v === 'string' ? Array.from(v.replace(PY_STRIP, '')).slice(0, max).join('') : null;
+function cleanWorkout(given) {
+  if (given === undefined || given === null) return {workout: null};
+  if (!isObject(given)) return {error: 'workout must be an object'};
+  const sessions = given.sessions;
+  if (!isObject(sessions) || !Object.keys(sessions).length) return {error: "workout needs at least one day's session"};
+  // The days before the sessions: the order they were sent in never changes the answer.
+  if (Object.keys(sessions).some(day => !/^[0-6]$/.test(day))) return {error: "a workout's day is a weekday from 0 (Sunday) to 6"};
+  const bad = {error: "a workout's session must be an object with a title and items"}, out = {};
+  for (const day of Object.keys(sessions).sort()) {
+    const s = sessions[day];
+    if (!isObject(s)) return bad;
+    const title = workoutText(s.title, 60), items = s.items, kept = [];
+    if (title === null || !(items == null || Array.isArray(items))) return bad;
+    for (const item of items || []) {
+      if (!isObject(item)) return bad;
+      const name = workoutText(item.name, 120), detail = workoutText(item.detail, 80);
+      if (name === null || detail === null) return bad;
+      if (name) kept.push({name, detail});
+    }
+    out[day] = {title: title || 'Workout', items: kept.slice(0, 20)};
+  }
+  return {workout: {sessions: out}};
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!authorized(req)) return res.status(401).json({error: 'unauthorized'});
@@ -105,10 +139,14 @@ module.exports = async (req, res) => {
       if (!name) return res.status(400).json({error: 'a task needs a name'});
       const due = body.due_at ? String(body.due_at) : null;
       if (due && Number.isNaN(Date.parse(due))) return res.status(400).json({error: 'due_at must be an ISO date'});
+      const w = cleanWorkout(body.workout);
+      if (w.error) return res.status(400).json({error: w.error});
+      // A workout repeats on the days of its sessions, whatever days were sent; its last day is kept.
+      const given = w.workout ? {days: Object.keys(w.workout.sessions).map(Number), until: isObject(body.repeat) ? body.repeat.until : null} : body.repeat;
       // A task that repeats (server.py clean_repeat): weekdays 0 (Sunday) to 6, and its last day.
       let repeat = null;
-      if (body.repeat) {
-        const r = body.repeat, days = r && r.days, until = (r && r.until) || null;
+      if (given) {
+        const r = given, days = r && r.days, until = (r && r.until) || null;
         if (typeof r !== 'object' || Array.isArray(r)) return res.status(400).json({error: 'repeat must be an object'});
         if (!Array.isArray(days) || !days.length || days.some(d => !Number.isInteger(d) || d < 0 || d > 6))
           return res.status(400).json({error: 'repeat needs days, each a weekday from 0 (Sunday) to 6'});
@@ -129,6 +167,7 @@ module.exports = async (req, res) => {
         created_at: (existing && JSON.parse(existing).created_at) || body.created_at || now,
         updated_at: now,
         ...(repeat ? {repeat} : {}),
+        ...(w.workout ? {workout: w.workout} : {}),
       };
       await redis('HSET', TASKS, id, JSON.stringify(task));
       return res.json({task, ...(await readState())});
@@ -148,3 +187,4 @@ module.exports = async (req, res) => {
 };
 // For the tests (tests/test_state_api.py): the door on its own.
 module.exports.dailyGuard = dailyGuard;
+module.exports.cleanWorkout = cleanWorkout;

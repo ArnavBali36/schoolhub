@@ -596,11 +596,12 @@ class PageTest(unittest.TestCase):
             self.assertEqual(sorted(int(n) for n in re.findall(r"--course-(\d+):", block)), list(range(1, count + 1)))
 
     def test_app_switch_widths_match_quantprep(self):
-        # QuantPrep's styles.css narrows its switch at the same widths (SWITCH_TIGHT_MAX and
-        # SWITCH_MARK_MIN in its server/src/school.ts), so the switch sits still between the apps.
+        # QuantPrep's styles.css narrows its switch at the same width (SWITCH_TIGHT_MAX in its
+        # server/src/school.ts), so the switch sits still between the apps; on a phone both bars
+        # are one slim row with the app button in the switch's place.
         html = (REPO / "dashboard.html").read_text(encoding="utf-8")
         self.assertIn("@media (min-width:641px) and (max-width:960px){.app-switch .brand-mark{display:none}", html)
-        self.assertIn("@media (max-width:360px){.app-switch .brand-mark{display:none}}", html)
+        self.assertIn("  .app-switch > .brand-mark,.app-seg,.app-switch::after{display:none}\n  .app-btn{display:inline-flex}", html)
 
     def test_theme_tokens_for_both_themes(self):
         html = (REPO / "dashboard.html").read_text(encoding="utf-8")

@@ -245,6 +245,14 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline;tex
    SchoolHub's two views as its nav, and the theme button at the right end of the page column. */
 .topbar{position:sticky;top:0;z-index:5;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--glass-edge)}
 .bar{display:flex;align-items:center;gap:20px;max-width:calc(var(--content) + 2 * var(--gutter));height:var(--bar-height);margin:0 auto;padding:0 var(--gutter)}
+/* The Mac app (QuantPrep docs/13 section 7), as QuantPrep's bar: the page runs under the window's
+   transparent title bar, so the bar is the title bar, one row of 44 px across the whole window with
+   room at its left for the window's three buttons (--mac-lights, which the app measures; none in
+   full screen). Its empty space moves the window and a double click zooms it (the app's own script
+   in the page). */
+:root.in-mac-app{--bar-height:44px}
+.in-mac-app .bar{max-width:none;height:44px;padding-left:calc(var(--mac-lights, 76px) + 14px);padding-right:12px}
+.in-mac-app.mac-full-screen .bar{padding-left:16px}
 .brand-slot{display:flex;align-items:center;flex:none;min-width:0}
 .brand{margin:0;font-size:15px;line-height:32px;font-weight:650;letter-spacing:-.01em;color:var(--text);white-space:nowrap}
 /* The views, styled as QuantPrep's nav: capsules, the one on show on a soft fill (same weight, so
@@ -326,28 +334,63 @@ dialog.notes[open]{display:grid;grid-template-columns:200px minmax(0,1fr);animat
 /* A hairline between the switch (which app) and the views (where in it), as in QuantPrep. */
 .app-switch::after{content:"";flex:none;width:1px;height:20px;margin:0 -4px 0 6px;background:var(--border)}
 /* QuantPrep's widths: between a phone and 960 px its nav needs the room, so the switch leaves out
-   the mark and narrows; below 361 px it leaves out the mark. The same here, so the switch sits in
-   the same place in both apps. */
+   the mark and narrows. The same here, so the switch sits in the same place in both apps. */
 @media (min-width:641px) and (max-width:960px){.app-switch .brand-mark{display:none}.app-seg a{padding:0 9px}}
-@media (max-width:360px){.app-switch .brand-mark{display:none}}
-/* A phone, as QuantPrep's bar has it (styles.css): the segments narrow up to 640 px, the mark goes
-   up to 430 px (the widest iPhone), and at 360 px and below the segments narrow once more. So the
-   switch has the same box in all three apps and does not move when the app changes. */
-@media (max-width:640px){.app-seg a{padding:0 9px}}
-@media (max-width:430px){.app-switch .brand-mark{display:none}}
-@media (max-width:360px){.app-seg a{padding:0 7px}}
+/* The app button (bar.js; QuantPrep's AppMenu.tsx): School's mark and name with a chevron, which
+   opens the menu of apps. It is in the bar's markup everywhere and shown only where the bar is one
+   slim row (a phone, below), in place of the switch. */
+.app-btn{display:none;align-items:center;gap:7px;flex:none;height:40px;padding:0 6px 0 8px;border:0;border-radius:20px;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background-color var(--dur-1) var(--ease-out)}
+.app-btn:active,.app-btn[aria-expanded="true"]{background:var(--hover-fill)}
+.app-btn-chev{width:14px;height:14px;margin-left:-2px;color:var(--muted)}
+/* The menu of apps under the app button: a small card of glass, as the theme menu is, the apps in
+   the switch's order and School ticked. It hangs from <body>, outside the bar. */
+dialog.app-menu{position:fixed;inset:auto;margin:0;padding:0;width:max-content;min-width:200px;max-width:calc(100vw - 16px);max-height:none;overflow:visible;border:1px solid var(--glass-edge);border-radius:var(--radius-sm);background:var(--glass-thick);-webkit-backdrop-filter:var(--glass-blur-thick);backdrop-filter:var(--glass-blur-thick);box-shadow:var(--glass-rim),var(--shadow-lg);color:var(--text);font-family:var(--font-text);animation:app-menu-in var(--dur-1) var(--ease-out)}
+dialog.app-menu::backdrop{background:transparent}
+@keyframes app-menu-in{from{opacity:0;transform:translateY(-4px)}}
+.app-menu-list{display:grid;gap:2px;padding:5px}
+.app-menu-item{display:grid;grid-template-columns:1fr 16px;align-items:center;gap:16px;min-height:44px;padding:0 12px;border-radius:var(--radius-xs);color:var(--text);font-size:16px;font-weight:520;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.app-menu-item:hover{text-decoration:none}
+.app-menu-item:active{background:var(--hover-fill)}
+.app-menu-item:focus{outline:none}
+.app-menu-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.app-menu-item[aria-current]{background:var(--current-fill);color:var(--accent);font-weight:600}
+.app-menu-check{width:16px;height:16px;color:var(--accent);visibility:hidden}
+.app-menu-item[aria-current] .app-menu-check{visibility:visible}
+@media (hover:hover){.app-menu-item:hover{background:var(--hover-fill)}.app-menu-item[aria-current]:hover{background:var(--current-fill)}}
+@media (prefers-reduced-motion:reduce){dialog.app-menu{animation:none}}
+/* The theme menu under the theme button (bar.js; QuantPrep's theme-menu.css): the five choices, each
+   with its icon and a word where the name alone does not say, the one in use ticked. A small card of
+   glass on a phone as on a desktop, hung from <body>; its colours are the palette's, so it is red in
+   Red and in Night's red hours. */
+dialog.theme-menu{position:fixed;inset:auto;margin:0;padding:0;width:max-content;min-width:228px;max-width:calc(100vw - 16px);max-height:none;overflow:visible;border:1px solid var(--glass-edge);border-radius:var(--radius-sm);background:var(--glass-thick);-webkit-backdrop-filter:var(--glass-blur-thick);backdrop-filter:var(--glass-blur-thick);box-shadow:var(--glass-rim),var(--shadow-lg);color:var(--text);font-family:var(--font-text);animation:app-menu-in var(--dur-1) var(--ease-out)}
+dialog.theme-menu::backdrop{background:transparent}
+.theme-menu-list{display:grid;gap:2px;padding:5px}
+.theme-menu-item{display:grid;grid-template-columns:20px 1fr 16px;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:var(--radius-xs);background:none;color:var(--text);font:inherit;font-size:14px;line-height:1.25;text-align:left;cursor:pointer}
+.theme-menu-icon{display:grid;place-items:center;color:var(--muted)}
+.theme-menu-icon svg{width:18px;height:18px}
+.theme-menu-text{display:grid;min-width:0}
+.theme-menu-note{color:var(--muted);font-size:12px}
+.theme-menu-check{width:16px;height:16px;color:var(--accent);visibility:hidden}
+.theme-menu-item[aria-checked="true"]{background:var(--current-fill)}
+.theme-menu-item[aria-checked="true"] :is(.theme-menu-icon,.theme-menu-name){color:var(--accent)}
+.theme-menu-item[aria-checked="true"] .theme-menu-name{font-weight:600}
+.theme-menu-item[aria-checked="true"] .theme-menu-check{visibility:visible}
+.theme-menu-item:focus{outline:none}
+.theme-menu-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (hover:hover){.theme-menu-item:hover{background:var(--hover-fill)}.theme-menu-item[aria-checked="true"]:hover{background:var(--current-fill)}}
+@media (hover:none) and (pointer:coarse){.theme-menu-item{min-height:48px;font-size:16px}.theme-menu-note{font-size:13px}.theme-menu-item:active{background:var(--hover-fill)}}
+@media (prefers-reduced-motion:reduce){dialog.theme-menu{animation:none}}
 /* A screen worked by touch alone: each control of the bar takes the taps that land around it, with
-   nothing drawn larger and the bar the height QuantPrep's is: an invisible hit area (::after), the
-   same as QuantPrep's for the switch, about 40 px tall for the rest. A Mac and a desktop browser
-   keep the bar as it was. */
+   nothing drawn larger: an invisible hit area (::after), about 40 px tall, the same as QuantPrep's.
+   A Mac and a desktop browser keep the bar as it was. */
 @media (hover:none) and (pointer:coarse){
   .app-seg a,.views button,.theme-btn,.bar-end #syncBtn{position:relative}
   .app-seg a::after,.views button::after,.theme-btn::after,.bar-end #syncBtn::after{content:"";position:absolute}
   .app-seg a::after{inset:-11px -1px -3px}
   .views button::after,.bar-end #syncBtn::after{inset:-4px 0}
-  .theme-btn::after{inset:-6px -2px}
-  .notes-btn::after{left:-8px}
-  #themeBtn::after{right:-10px}
+  .theme-btn::after{inset:-4px -2px}
+  .notes-btn::after{left:-4px}
+  #themeBtn::after{right:-8px}
 }
 
 /* Controls, as in QuantPrep. Their hover looks are only for a pointer that hovers: on a phone a
@@ -1121,18 +1164,40 @@ dialog.task .wk-hours label{flex:1 1 160px}
   .close{width:34px;height:34px}
   .toast{left:12px;right:12px;width:auto;max-width:none;margin:0;border-radius:var(--radius-md);bottom:calc(86px + env(safe-area-inset-bottom))}
 }
-/* A phone: QuantPrep's two-row bar, the title (or the app switch) and the theme above, the views
-   below. */
+/* A phone: QuantPrep's slim row (its styles.css; QuantPrep docs/15 section 3), one row of 48 px in
+   every app: the app button, which opens the menu of apps, the views as a strip a finger slides,
+   and Notes and the theme button. The two rows it had took 82 px of a phone's height. (The row's
+   height is its own, as in QuantPrep, so the bar is the same box in every app.) */
 @media (max-width:640px){
-  /* Two rows of 32 px, 4 px apart, with 8 px above and 6 px below, as in QuantPrep. */
-  :root{--gutter:16px;--bar-height:82px}
-  .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:32px 32px;grid-template-areas:"brand end" "nav nav";
-       gap:4px 12px;padding-top:8px;padding-bottom:6px}
-  .brand-slot{grid-area:brand}.bar-end{grid-area:end}
-  .app-switch::after{display:none}
-  /* The first view's text sits under the title, as QuantPrep's nav does. */
-  .views{grid-area:nav;margin:0 calc(-1 * var(--gutter));padding:0 calc(var(--gutter) - 12px)}
-  .page{padding-top:24px}
+  :root{--gutter:16px;--bar-height:48px}
+  .bar{gap:4px;height:48px;padding:0 8px}
+  .app-switch > .brand-mark,.app-seg,.app-switch::after{display:none}
+  .app-btn{display:inline-flex}
+  /* The plain title (SchoolHub on its own, the phone site) starts where the app button's mark does. */
+  .brand{padding-left:8px}
+  .views{flex:1;align-self:center;height:40px;padding:0 6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .views::-webkit-scrollbar{display:none}
+  /* An edge with more beyond it fades out (bar.js marks which), as QuantPrep's nav does. Only the
+     mask's alpha counts. */
+  .views.more-end{-webkit-mask-image:linear-gradient(90deg,var(--text) calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,var(--text) calc(100% - 36px),transparent)}
+  .views.more-start{-webkit-mask-image:linear-gradient(90deg,transparent,var(--text) 36px);mask-image:linear-gradient(90deg,transparent,var(--text) 36px)}
+  .views.more-start.more-end{-webkit-mask-image:linear-gradient(90deg,transparent,var(--text) 36px,var(--text) calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,var(--text) 36px,var(--text) calc(100% - 36px),transparent)}
+  .bar-end{flex:none;gap:0}
+  .page{padding-top:16px}
+  /* The first screen is the list's: the four tiles and the last sync share one compact row (the
+     sync row; dashboard.js moves the tiles there, bar.js the sync line). Each tile is its icon (the
+     same as on the big tiles) and its number; its words stay for a screen reader. Where Sync now
+     is there too and they do not fit, the sync line goes under the tiles. The Day view has the day
+     instead. */
+  .syncrow{flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:0;margin-bottom:14px}
+  .syncrow .stats{display:flex;flex:1 1 200px;gap:6px;min-width:0;margin:0}
+  .syncrow .stat{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;height:40px;padding:0 6px;border-radius:20px;box-shadow:var(--shine)}
+  .syncrow .stat b{font-size:20px;line-height:1}
+  .syncrow .stat > span{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .syncrow .stat::before{display:none}
+  .syncrow .stat::after{position:static;order:-1;flex:none;width:16px;height:16px;border-radius:0;-webkit-mask-size:15px 15px;mask-size:15px 15px}
+  .syncrow .syncbox{flex:none}
+  .page[data-view="day"] .syncrow .stats{display:none}
   /* A phone's Day view gives the day every pixel it can. */
   .page[data-view="day"]{padding-top:14px;padding-bottom:8px}
   .page[data-view="day"] .syncrow{margin-bottom:10px}
@@ -1141,6 +1206,74 @@ dialog.task .wk-hours label{flex:1 1 160px}
   .pstrip{padding-top:6px}
   .pgrid{margin-right:8px}
 }
+/* ---- the gym ---- */
+/* A workout (dashboard.js, "workouts"): how far today's session has got, on its row; its checklist
+   on a tray tucked under the row, open until the day is done; the same checklist in the drawer;
+   and the week's plan in the task form ("a workout in the task form"). A thing checked fills its
+   ring as the row's ✓ fills, and its detail goes under its name where the line is too short for
+   both. On a screen worked by touch each thing is a 44 px target. */
+.name small.wk-count{display:inline-block;margin-left:8px;padding:0 7px;border-radius:999px;background:var(--surface-3);color:var(--muted);font-size:11.5px;font-weight:650;line-height:18px;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:1px}
+.wk-under{margin:-14px 12px 0;padding:12px 10px 6px;border:1px solid var(--border);border-top:0;border-radius:0 0 var(--radius-sm) var(--radius-sm);background:var(--surface-2)}
+.wk-under > summary{display:flex;align-items:center;gap:10px;min-height:30px;padding:2px 6px;border-radius:var(--radius-xs);list-style:none;cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600}
+.wk-under > summary::-webkit-details-marker{display:none}
+.wk-under > summary::before{content:"";flex:none;width:6px;height:6px;margin:0 2px 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--dur-1) var(--ease-out)}
+.wk-under[open] > summary::before{transform:rotate(45deg)}
+.wk-under > summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wk-title{color:var(--text)}
+.wk-bar{display:flex;flex:1;gap:3px;max-width:180px}
+.wk-bar i{flex:1;height:4px;border-radius:2px;background:var(--border-strong)}
+.wk-bar i.on{background:var(--good)}
+.wk-of{margin-left:auto;font-variant-numeric:tabular-nums}
+.wk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 12px;margin:2px 0 0;padding:0;list-style:none}
+.wk-item{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:5px 6px;border:0;border-radius:var(--radius-xs);background:none;color:var(--text);font:inherit;font-size:13.5px;line-height:1.3;text-align:left;cursor:pointer}
+.wk-item:disabled{cursor:default}
+.wk-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (hover:hover){.wk-item:not(:disabled):hover{background:var(--hover-fill)}.wk-item:not(:disabled):hover .wk-box{border-color:var(--good)}}
+.wk-box{flex:none;display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--border-input);border-radius:50%;background:var(--surface);color:transparent;font-size:11px;font-weight:700;transition:background-color var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+.wk-item.on .wk-box{background:var(--good);border-color:var(--good);color:var(--surface)}
+.wk-text{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;min-width:0}
+.wk-name{overflow-wrap:anywhere}
+.wk-item.on .wk-name{color:var(--muted)}
+.wk-detail{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+aside .wk-list{grid-template-columns:minmax(0,1fr)}
+/* The week in the task form: a line a day, opened to its session's title and exercises. */
+dialog.task #tDays[hidden],dialog.task .t-workout[hidden]{display:none}
+dialog.task .t-workout{display:grid;gap:6px}
+.wk-day{border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--surface)}
+.wk-day > summary{display:flex;align-items:baseline;gap:10px;min-height:22px;padding:9px 12px;list-style:none;cursor:pointer;font-size:14px}
+.wk-day > summary::-webkit-details-marker{display:none}
+.wk-day > summary b{flex:none;width:96px;font-weight:600;color:var(--text)}
+.wk-day > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--radius-xs)}
+.wk-sum{min-width:0;overflow:hidden;color:var(--muted);text-overflow:ellipsis;white-space:nowrap}
+.wk-day[open] > summary{border-bottom:1px solid var(--border)}
+.wk-body{display:grid;gap:10px;padding:10px 12px 12px}
+.wk-rows{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.wk-rows li{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
+.wk-x{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
+@media (hover:hover){.wk-x:hover{background:var(--hover-fill);color:var(--text)}}
+.wk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+dialog.task .wk-tools select{flex:1;width:auto;min-width:0;max-width:260px}
+@media (max-width:600px){
+  /* An exercise's name on a line of its own, its detail under it, and Remove beside both. */
+  .wk-rows li{grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"n x" "d x";row-gap:4px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+  .wk-rows [data-wk="name"]{grid-area:n}
+  .wk-rows [data-wk="detail"]{grid-area:d}
+  .wk-rows .wk-x{grid-area:x;width:44px;height:44px}
+  .wk-day > summary b{width:84px}
+}
+@media (hover:none) and (pointer:coarse){
+  .wk-under{padding-bottom:8px}
+  .wk-under > summary{min-height:40px;font-size:13px}
+  .wk-list{grid-template-columns:minmax(0,1fr);gap:0}
+  .wk-item{min-height:44px;padding:8px;font-size:15px}
+  .wk-box{width:24px;height:24px;font-size:13px}
+  .wk-detail{font-size:13.5px}
+  .wk-item:not(:disabled):active{background:var(--current-fill)}
+  .wk-day > summary{min-height:26px;padding:12px}
+  .wk-item,.wk-under > summary,.wk-day > summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
+@media (prefers-reduced-motion:reduce){.wk-box,.wk-under > summary::before{transition:none}}
+/* ---- end of the gym ---- */
 /* ---- School on a phone ---- */
 /* What a phone needs of the page, outside the bar and the day planner. Width decides only the
    layout (a narrow Mac window gets it too); what is for a finger asks for a screen worked by touch
@@ -1221,7 +1354,7 @@ dialog.task .wk-hours label{flex:1 1 160px}
 /* Nothing moves for those who ask for less motion. */
 @media (prefers-reduced-motion:reduce){
   aside,dialog.task[open],dialog.pdetail[open],.ptip{animation:none}
-  .btn,.fab,.check,.pblock,.phour,.toast button,.app-seg a,.views button,.theme-btn,.close,.ph-step,.pday,.row,.clist button{transition:none}
+  .btn,.fab,.check,.pblock,.phour,.toast button,.app-seg a,.app-btn,.views button,.theme-btn,.close,.ph-step,.pday,.row,.clist button{transition:none}
   .btn:active,.fab:hover,.fab:active,.check:active,.check.on,.row:hover,.pblock.moving,.toast button:active{transform:none}
 }
 /* ---- the day planner on a phone ---- */

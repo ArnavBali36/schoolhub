@@ -69,7 +69,7 @@ class SourceTest(unittest.TestCase):
         self.assertIn("    const other = nextApp(platformApps);", BAR)
         self.assertIn("    if (other && other.id !== SELF_APP) { e.preventDefault(); location.assign(other.href); }", BAR)
         # In the Mac app each app has a key of its own, and every tooltip names that one instead.
-        self.assertIn("const MAC_APP_KEYS = {quant: '⌘1', school: '⌘2', dash: '⌘3'};", BAR)
+        self.assertIn("const MAC_APP_KEYS = {quant: '⌘1', school: '⌘2', dash: '⌘3', talk: '⌘4'};", BAR)
         self.assertIn("const key = a => mac && MAC_APP_KEYS[a.id] ? ` (${MAC_APP_KEYS[a.id]})` : !mac && a === next ? ` (${SWITCH_KEY.toUpperCase()})` : '';", BAR)
         self.assertIn('title="Switch to ${esc(a.name)}${key(a)}"', BAR)
         self.assertNotIn("platformApps.find(a => a.id !== SELF_APP)", BAR)
@@ -1044,12 +1044,12 @@ console.log(JSON.stringify(cases.map(nodes => {
 
     @unittest.skipUnless(NODE, "Node is not installed")
     def test_night_is_a_choice_and_turns_red_on_time(self):
-        self.assertIn("const THEME_CHOICES = ['system', 'light', 'dark', 'night'];", BAR)
+        self.assertIn("const THEME_CHOICES = ['system', 'light', 'dark', 'night', 'red'];", BAR)
         init = (REPO / "theme-init.js").read_text(encoding="utf-8")
         out = run_node("""
 const init = %s;
 const results = {};
-for (const [choice, hour, dark] of [['night', 21, false], ['night', 23, true], ['night', 20, true], ['night', 0, false], ['night', 4, false], ['system', 22, true], ['dark', 22, false], ['light', 23, true]]) {
+for (const [choice, hour, dark] of [['night', 21, false], ['night', 23, true], ['night', 20, true], ['night', 0, false], ['night', 4, false], ['system', 22, true], ['dark', 22, false], ['light', 23, true], ['red', 9, false], ['red', 0, true], ['red', 22, false]]) {
   const attrs = {};
   const RealDate = Date;
   globalThis.Date = class extends RealDate { getHours(){ return hour; } };
@@ -1065,10 +1065,61 @@ console.log(JSON.stringify(results));
         self.assertEqual(out, {
             "night 21 false": "red", "night 23 true": "red", "night 20 true": "dark", "night 0 false": "light",
             "night 4 false": "light", "system 22 true": "dark", "dark 22 false": "dark", "light 23 true": "light",
+            # Red is red at every hour, whatever the system's appearance.
+            "red 9 false": "red", "red 0 true": "red", "red 22 false": "red",
         })
         # bar.js keeps the same hours, and looks again while the page stays open.
         self.assertIn("const NIGHT_FROM = 21, NIGHT_TO = 24;", BAR)
         self.assertIn("setInterval(() => { if (themeChoice() === 'night') applyTheme(); }, 30000);", BAR)
+
+
+class ThemeMenuTest(unittest.TestCase):
+    """The theme button opens a menu of the five choices (2026-12-02), as QuantPrep's does: System,
+    Light, Dark, Night and Red, the one in use ticked, on a phone as on a desktop."""
+
+    def test_the_button_opens_a_menu_and_never_steps(self):
+        self.assertNotIn("nextTheme", BAR)
+        self.assertNotIn("Switch to ${THEME_LABEL", BAR)
+        self.assertIn("const label = `Theme: ${choiceText(choice, theme)}`;", BAR)
+        self.assertIn("btn.setAttribute('aria-haspopup', 'menu');", BAR)
+        self.assertIn("    if (btn) $('#themeMenu') ? closeThemeMenu() : openThemeMenu(btn);", BAR)
+        # Red says it is red all day; Night keeps its words.
+        self.assertIn(": choice === 'red' ? 'Red (all day)'", BAR)
+        self.assertIn("Night (red until 12 AM)", BAR)
+
+    def test_the_menu_lists_every_choice_with_the_one_in_use_checked(self):
+        self.assertIn("d.className = 'theme-menu';", BAR)
+        self.assertIn('<div class="theme-menu-list" role="menu" aria-label="Theme">${THEME_CHOICES.map(c => {', BAR)
+        self.assertIn('role="menuitemradio" class="theme-menu-item" data-choice="${c}" aria-checked="${c === now}"', BAR)
+        # A choice is set and the menu goes; the focus goes back to the button.
+        self.assertIn("if (item) { setTheme(item.dataset.choice); closeThemeMenu(); }", BAR)
+        self.assertIn("if (focus) btn?.focus({preventScroll: true});", BAR)
+        # Night and Red say what they do; System says what the device is now.
+        self.assertIn("const themeNote = choice => choice === 'system' ? `As the device, ${systemTheme()} now`", BAR)
+        self.assertIn(": choice === 'night' ? 'Red from 9 PM to 12 AM' : choice === 'red' ? 'All day' : '';", BAR)
+        # Red's icon is QuantPrep's drop.
+        self.assertIn("red: '<path d=\"M12 3.5c3.4 4.2 5.5 7.3 5.5 10.2a5.5 5.5 0 0 1-11 0c0-2.9 2.1-6 5.5-10.2z\"/>", BAR)
+
+    def test_the_menu_is_a_modal_dialog_from_body_that_keys_and_taps_close(self):
+        start = BAR.index("function openThemeMenu(btn){")
+        menu = BAR[start:BAR.index("addEventListener('pageshow', e => { if (e.persisted) closeThemeMenu(false); });")]
+        self.assertIn("document.body.append(d);", menu)
+        self.assertIn("d.showModal();", menu)
+        self.assertIn("d.addEventListener('cancel', e => { e.preventDefault(); closeThemeMenu(); });", menu)
+        self.assertIn("else if (e.target === d) closeThemeMenu();", menu)
+        self.assertIn("e.stopPropagation();", menu)
+        self.assertIn("else if (e.key === 'Tab') { e.preventDefault(); closeThemeMenu(); }", menu)
+        # Hung under the button, its right edge on the button's.
+        self.assertIn("d.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;", menu)
+
+    def test_the_menus_look_is_the_palettes(self):
+        rules = [line for line in HTML.splitlines() if "theme-menu" in line and not line.startswith(("/*", "   "))]
+        self.assertGreater(len(rules), 10)
+        for rule in rules:
+            self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", rule), rule)
+        self.assertIn("dialog.theme-menu::backdrop{background:transparent}", HTML)
+        self.assertIn("@media (hover:none) and (pointer:coarse){.theme-menu-item{min-height:48px;font-size:16px}", HTML)
+        self.assertIn("@media (prefers-reduced-motion:reduce){dialog.theme-menu{animation:none}}", HTML)
 
 
 @unittest.skipUnless(NODE, "Node is not installed")
@@ -2661,7 +2712,12 @@ class UndoSourceTest(unittest.TestCase):
         outside = JS[:JS.index(UNDO_START)] + JS[JS.index(UNDO_END):]
         self.assertEqual(len(re.findall(r"backend\.(saveTask|deleteTask)\(", outside)), 2)
         self.assertEqual(len(re.findall(r"\bsetMark\(", outside)), 2)   # its definition, and toggleMark
-        self.assertEqual(len(re.findall(r"backend\.mark\(", JS)), 1)     # setMark, and nothing else (StreakTest)
+        # setMark, and a workout's saveMarks ("workouts"), and nothing else (StreakTest); saveMarks
+        # is only reached inside a step: a change's own (changeMarks) or a step's way back (marksStep).
+        self.assertEqual(len(re.findall(r"backend\.mark\(", JS)), 2)
+        self.assertEqual(len(re.findall(r"\bsaveMarks\(", JS)), 3)     # its definition, changeMarks and marksStep
+        self.assertIn("  const saved = saveMarks(inOrder(list), a, step);\n  addStep(step, saved.then(", JS)
+        self.assertIn("    const left = await saveMarks(list, byId[a.id] || a, step);", JS)
         # A mark put back carries its own time, and the way back first asks what is stored now.
         self.assertIn("if (done && as?.marked_at) body.marked_at = as.marked_at;", JS)
         self.assertIn("try { stored = await backend.marks(); } catch { return {ok: false, why: 'failed'}; }", JS)
@@ -5157,7 +5213,7 @@ const document = {querySelectorAll: () => []};
 const window = {scrollX: 0, scrollY: 300, scrollTo(x, y){ said.push('to ' + x + ',' + y); this.scrollX = x; this.scrollY = y; }};
 let D = {}, plannerState = 'on', jumps = true;
 const shownView = () => 'upcoming', showSynced = () => {}, visible = () => [], focusKey = () => null, stats = () => 'S',
-  upcomingView = () => 'U', coursesView = () => 'C', markEmoji = () => {}, refocus = () => {}, phoneRender = () => {},
+  upcomingView = () => 'U', coursesView = () => 'C', markEmoji = () => {}, refocus = () => {}, phoneRender = () => {}, placeStats = () => {},
   emit = what => said.push(what + ' at ' + window.scrollY);
 """ + source_of("function render") + """
 render();
@@ -5988,14 +6044,12 @@ console.log(JSON.stringify({
         touch = touch[:touch.index("\n}\n")]
         self.assertIn(".app-seg a::after{inset:-11px -1px -3px}", touch)             # 26 px drawn, 40 to a finger, as QuantPrep's
         self.assertIn(".views button::after,.bar-end #syncBtn::after{inset:-4px 0}", touch)   # 32 px drawn
-        self.assertIn(".theme-btn::after{inset:-6px -2px}", touch)
-        self.assertIn(".notes-btn::after{left:-8px}", touch)
-        self.assertIn("#themeBtn::after{right:-10px}", touch)
+        # 32 px drawn, 40 to a finger in the slim row's 48 px; the last reaches the screen's edge.
+        self.assertIn(".theme-btn::after{inset:-4px -2px}", touch)
+        self.assertIn(".notes-btn::after{left:-4px}", touch)
+        self.assertIn("#themeBtn::after{right:-8px}", touch)
         # The bar is as tall as QuantPrep's on a phone: no taller rows for touch.
         self.assertNotIn("--bar-height:88px", HTML)
-        # The switch has QuantPrep's box on a phone (styles.css), so it does not move between apps.
-        widths = "@media (max-width:640px){.app-seg a{padding:0 9px}}\n@media (max-width:430px){.app-switch .brand-mark{display:none}}\n@media (max-width:360px){.app-seg a{padding:0 7px}}"
-        self.assertIn(widths, HTML)
         for css in (touch,):
             self.assertNotRegex(css, r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|var\(")
 
@@ -6191,3 +6245,98 @@ class PlannerNewDayTest(unittest.TestCase):
     def test_the_undo_pad_takes_room_like_the_plus_button(self):
         self.assertIn("for (const id of ['fab', 'undoPad']) {", PLANNER)
         self.assertIn("undoPad.id = 'undoPad';", JS)
+
+
+class SlimRowTest(unittest.TestCase):
+    """The bar as one slim row (QuantPrep docs/15 section 3; its web/test/slim-row.test.ts holds
+    QuantPrep's side): on a phone one row of 48 px with the app button, the views as a strip, Notes
+    and the theme button, and the first screen's tiles and last sync on one compact row; in the Mac
+    app the bar is the window's title bar, across the whole window."""
+
+    PHONE = HTML[HTML.index("/* A phone: QuantPrep's slim row"):]
+    PHONE = PHONE[:PHONE.index("\n}\n")]
+
+    def test_a_phones_bar_is_one_row_of_48_px_as_quantpreps(self):
+        self.assertIn(":root{--gutter:16px;--bar-height:48px}", self.PHONE)
+        self.assertIn(".bar{gap:4px;height:48px;padding:0 8px}", self.PHONE)
+        self.assertNotIn("grid-template-rows:32px 32px", HTML)
+        # The switch gives way to the app button; the views are a strip that slides and fades.
+        self.assertIn(".app-switch > .brand-mark,.app-seg,.app-switch::after{display:none}", self.PHONE)
+        self.assertIn(".app-btn{display:inline-flex}", self.PHONE)
+        self.assertIn("overflow-x:auto;overscroll-behavior-x:contain", self.PHONE)
+        self.assertIn(".views.more-start.more-end{", self.PHONE)
+        self.assertIn("whenParsed(watchViews);", BAR)
+        # Elsewhere the app button is in the markup but not drawn.
+        self.assertIn(".app-btn{display:none;", HTML)
+
+    def test_the_app_button_opens_a_menu_of_the_platforms_apps(self):
+        # Drawn with the switch, School's mark and name with a chevron; its menu lists the apps the
+        # platform has (no Talk on the public site), School ticked, as a modal dialog.
+        self.assertIn('<button type="button" class="app-btn" id="appBtn" aria-haspopup="menu" aria-expanded="false"', BAR)
+        self.assertIn("t.innerHTML = `<nav class=\"app-switch\" aria-label=\"Switch app\">${MARK}<span class=\"app-seg\">${links}</span>${button}</nav>", BAR)
+        self.assertIn("const apps = platformApps;", BAR)
+        self.assertIn("${a.id === SELF_APP ? ' aria-current=\"true\"' : ''}", BAR)
+        self.assertIn("d.showModal();", BAR)
+        self.assertIn("d.addEventListener('cancel', e => { e.preventDefault(); closeAppMenu(); });", BAR)
+        # Its keys stay in it: the page's O and view keys never act while it is open.
+        self.assertIn("      // Nothing typed here reaches the page's own keys (O among them).\n      e.stopPropagation();", BAR)
+        self.assertIn("dialog.app-menu{position:fixed;", HTML)
+
+    def test_the_menu_lists_the_apps_and_ticks_school(self):
+        # Run against a small stand-in for the page: the menu's items are the platform's apps in
+        # order, each a real link, with School marked current and given the focus.
+        start, end = BAR.index("  const CHECK = "), BAR.index("  document.addEventListener('click', e => {\n    const btn = e.target.closest?.('#appBtn');")
+        out = run_node("""
+const made = [];
+const el = tag => ({tag, style: {}, attrs: {}, listeners: {}, open: false, html: '',
+  set innerHTML(v){ this.html = v; }, get innerHTML(){ return this.html; },
+  setAttribute(k, v){ this.attrs[k] = v; }, addEventListener(k, f){ this.listeners[k] = f; },
+  showModal(){ this.open = true; }, close(){ this.open = false; }, remove(){}, focus(){},
+  querySelector(){ return {focus(){ made.push('focused'); }}; }, getBoundingClientRect(){ return {bottom: 44, left: 8}; }});
+const document = {documentElement: {classList: {contains: () => false}}, createElement: t => { const e = el(t); made.push(e); return e; },
+  body: {append(){}}};
+const $ = () => null, esc = s => String(s), addEventListener = () => {}, removeEventListener = () => {};
+const SELF_APP = 'school', SWITCH_KEY = 'o', MAC_APP_KEYS = {quant: '⌘1', school: '⌘2', dash: '⌘3', talk: '⌘4'};
+const nextApp = apps => apps[(apps.findIndex(a => a.id === SELF_APP) + 1) % apps.length];
+let platformApps = [{id: 'quant', name: 'Prep', href: '/'}, {id: 'school', name: 'School', href: '/school/'}, {id: 'dash', name: 'Dashboard', href: '/dash/'}];
+""" + BAR[start:end] + """
+const btn = el('button');
+openAppMenu(btn);
+const d = made[0];
+const items = [...d.html.matchAll(/<a role="menuitem" class="app-menu-item" href="([^"]+)"[^>]*?( aria-current="true")?><span class="app-menu-name">([^<]+)/g)].map(m => [m[3], m[1], !!m[2]]);
+console.log(JSON.stringify({items, open: d.open, expanded: btn.attrs['aria-expanded'], top: d.style.top, left: d.style.left, focused: made.includes('focused')}));
+""")
+        self.assertEqual(out["items"], [["Prep", "/", False], ["School", "/school/", True], ["Dashboard", "/dash/", False]])
+        self.assertEqual([out["open"], out["expanded"], out["top"], out["left"], out["focused"]], [True, "true", "50px", "8px", True])
+
+    def test_the_first_screen_on_a_phone_is_one_compact_row(self):
+        # The four tiles join the last sync in the sync row, as an icon and a number each; their
+        # words stay for a screen reader. Day has the day instead.
+        self.assertIn("const STAT_ROW = matchMedia('(max-width: 640px)');", JS)
+        self.assertIn("  if (tiles && STAT_ROW.matches) row.prepend(tiles);", JS)
+        self.assertIn("  main.innerHTML = stats() + (view === 'courses' ? coursesView(vis) : upcomingView(vis));\n  placeStats();", JS)
+        self.assertIn(".syncrow .stats{display:flex;", self.PHONE)
+        self.assertIn(".syncrow .stat > span{position:absolute;width:1px;height:1px;", self.PHONE)
+        self.assertIn('.page[data-view="day"] .syncrow .stats{display:none}', self.PHONE)
+        out = run_node("""
+const nodes = [];
+const row = {kids: [], querySelectorAll(){ return this.kids.filter(k => k.cls === 'stats'); }, prepend(n){ n.removed = false; this.kids.unshift(n); }};
+let phone = true;
+const STAT_ROW = {get matches(){ return phone; }};
+const fresh = () => ({cls: 'stats', remove(){ this.removed = true; row.kids = row.kids.filter(k => k !== this); }});
+let tiles = fresh();
+const $ = s => s === '#syncrow' ? row : s === '#main > .stats' ? tiles : null;
+""" + source_of("function placeStats") + """
+placeStats();
+const first = row.kids.length;
+const old = tiles; tiles = fresh(); placeStats();
+const swapped = [row.kids.length, row.kids[0] === tiles, old.removed];
+phone = false; const wide = tiles = fresh(); placeStats();
+console.log(JSON.stringify({first, swapped, wide: row.kids.length}));
+""")
+        self.assertEqual(out, {"first": 1, "swapped": [1, True, True], "wide": 0})
+
+    def test_in_the_mac_app_the_bar_is_the_title_bar(self):
+        self.assertIn(":root.in-mac-app{--bar-height:44px}", HTML)
+        self.assertIn(".in-mac-app .bar{max-width:none;height:44px;padding-left:calc(var(--mac-lights, 76px) + 14px);padding-right:12px}", HTML)
+        self.assertIn(".in-mac-app.mac-full-screen .bar{padding-left:16px}", HTML)

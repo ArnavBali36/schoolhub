@@ -1,0 +1,2781 @@
+[
+ {
+  "note": "no workout and no repeat: an ordinary task",
+  "want": {
+   "workout": null,
+   "repeat": null
+  }
+ },
+ {
+  "note": "no workout, with a repeat: a daily task as ever",
+  "repeat": {
+   "days": [
+    3,
+    1
+   ],
+   "until": null
+  },
+  "want": {
+   "workout": null,
+   "repeat": {
+    "days": [
+     1,
+     3
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a workout of null is none",
+  "workout": null,
+  "repeat": {
+   "days": [
+    1
+   ],
+   "until": null
+  },
+  "want": {
+   "workout": null,
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "no workout and a repeat that is no object: the repeat's own refusal",
+  "repeat": "daily",
+  "error": "repeat must be an object"
+ },
+ {
+  "note": "the learner's plan, a session every day: it repeats every day",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    },
+    "2": {
+     "title": "Lower",
+     "items": [
+      {
+       "name": "Squat or hack squat",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Leg curl",
+       "detail": "3 x 10-12"
+      },
+      {
+       "name": "Leg extension",
+       "detail": "3 x 10-15"
+      },
+      {
+       "name": "Calf raise",
+       "detail": "3 x 10-15"
+      }
+     ]
+    },
+    "3": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    },
+    "4": {
+     "title": "Lower",
+     "items": [
+      {
+       "name": "Squat or hack squat",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Leg curl",
+       "detail": "3 x 10-12"
+      },
+      {
+       "name": "Leg extension",
+       "detail": "3 x 10-15"
+      },
+      {
+       "name": "Calf raise",
+       "detail": "3 x 10-15"
+      }
+     ]
+    },
+    "5": {
+     "title": "Easy run",
+     "items": [
+      {
+       "name": "Easy run",
+       "detail": "Talk in full sentences; 2 to 3 miles, half a mile more each week to 6"
+      }
+     ]
+    },
+    "6": {
+     "title": "4 x 4 intervals",
+     "items": [
+      {
+       "name": "10 min easy",
+       "detail": ""
+      },
+      {
+       "name": "4 rounds: 4 min hard, 3 min easy between",
+       "detail": "Hard: only a few words"
+      },
+      {
+       "name": "5 min easy",
+       "detail": ""
+      }
+     ]
+    },
+    "0": {
+     "title": "Easy run",
+     "items": [
+      {
+       "name": "Easy run",
+       "detail": "Talk in full sentences; 2 to 3 miles, half a mile more each week to 6"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "0": {
+      "title": "Easy run",
+      "items": [
+       {
+        "name": "Easy run",
+        "detail": "Talk in full sentences; 2 to 3 miles, half a mile more each week to 6"
+       }
+      ]
+     },
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Incline bench, barbell or dumbbell",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Lat pulldown or assisted pull-ups",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "One-arm dumbbell row",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "Dumbbell shoulder press",
+        "detail": "2 x 8-12"
+       },
+       {
+        "name": "Lateral raise",
+        "detail": "2 x 12-15"
+       },
+       {
+        "name": "Curls and triceps pushdowns, back to back",
+        "detail": "2 x 10-12 each"
+       }
+      ]
+     },
+     "2": {
+      "title": "Lower",
+      "items": [
+       {
+        "name": "Squat or hack squat",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Leg curl",
+        "detail": "3 x 10-12"
+       },
+       {
+        "name": "Leg extension",
+        "detail": "3 x 10-15"
+       },
+       {
+        "name": "Calf raise",
+        "detail": "3 x 10-15"
+       }
+      ]
+     },
+     "3": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Incline bench, barbell or dumbbell",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Lat pulldown or assisted pull-ups",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "One-arm dumbbell row",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "Dumbbell shoulder press",
+        "detail": "2 x 8-12"
+       },
+       {
+        "name": "Lateral raise",
+        "detail": "2 x 12-15"
+       },
+       {
+        "name": "Curls and triceps pushdowns, back to back",
+        "detail": "2 x 10-12 each"
+       }
+      ]
+     },
+     "4": {
+      "title": "Lower",
+      "items": [
+       {
+        "name": "Squat or hack squat",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Leg curl",
+        "detail": "3 x 10-12"
+       },
+       {
+        "name": "Leg extension",
+        "detail": "3 x 10-15"
+       },
+       {
+        "name": "Calf raise",
+        "detail": "3 x 10-15"
+       }
+      ]
+     },
+     "5": {
+      "title": "Easy run",
+      "items": [
+       {
+        "name": "Easy run",
+        "detail": "Talk in full sentences; 2 to 3 miles, half a mile more each week to 6"
+       }
+      ]
+     },
+     "6": {
+      "title": "4 x 4 intervals",
+      "items": [
+       {
+        "name": "10 min easy",
+        "detail": ""
+       },
+       {
+        "name": "4 rounds: 4 min hard, 3 min easy between",
+        "detail": "Hard: only a few words"
+       },
+       {
+        "name": "5 min easy",
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "its days are the sessions' and its last day is kept",
+  "workout": {
+   "sessions": {
+    "3": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    },
+    "1": {
+     "title": "Lower",
+     "items": [
+      {
+       "name": "Squat or hack squat",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Leg curl",
+       "detail": "3 x 10-12"
+      },
+      {
+       "name": "Leg extension",
+       "detail": "3 x 10-15"
+      },
+      {
+       "name": "Calf raise",
+       "detail": "3 x 10-15"
+      }
+     ]
+    }
+   }
+  },
+  "repeat": {
+   "days": [
+    0,
+    2
+   ],
+   "until": "2027-06-01"
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Lower",
+      "items": [
+       {
+        "name": "Squat or hack squat",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Leg curl",
+        "detail": "3 x 10-12"
+       },
+       {
+        "name": "Leg extension",
+        "detail": "3 x 10-15"
+       },
+       {
+        "name": "Calf raise",
+        "detail": "3 x 10-15"
+       }
+      ]
+     },
+     "3": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Incline bench, barbell or dumbbell",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Lat pulldown or assisted pull-ups",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "One-arm dumbbell row",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "Dumbbell shoulder press",
+        "detail": "2 x 8-12"
+       },
+       {
+        "name": "Lateral raise",
+        "detail": "2 x 12-15"
+       },
+       {
+        "name": "Curls and triceps pushdowns, back to back",
+        "detail": "2 x 10-12 each"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1,
+     3
+    ],
+    "until": "2027-06-01"
+   }
+  }
+ },
+ {
+  "note": "days sent out of order come back sorted",
+  "workout": {
+   "sessions": {
+    "6": {
+     "title": "4 x 4 intervals",
+     "items": [
+      {
+       "name": "10 min easy",
+       "detail": ""
+      },
+      {
+       "name": "4 rounds: 4 min hard, 3 min easy between",
+       "detail": "Hard: only a few words"
+      },
+      {
+       "name": "5 min easy",
+       "detail": ""
+      }
+     ]
+    },
+    "0": {
+     "title": "Easy run",
+     "items": [
+      {
+       "name": "Easy run",
+       "detail": "Talk in full sentences; 2 to 3 miles, half a mile more each week to 6"
+      }
+     ]
+    },
+    "2": {
+     "title": "Lower",
+     "items": [
+      {
+       "name": "Squat or hack squat",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Leg curl",
+       "detail": "3 x 10-12"
+      },
+      {
+       "name": "Leg extension",
+       "detail": "3 x 10-15"
+      },
+      {
+       "name": "Calf raise",
+       "detail": "3 x 10-15"
+      }
+     ]
+    }
+   }
+  },
+  "repeat": null,
+  "want": {
+   "workout": {
+    "sessions": {
+     "0": {
+      "title": "Easy run",
+      "items": [
+       {
+        "name": "Easy run",
+        "detail": "Talk in full sentences; 2 to 3 miles, half a mile more each week to 6"
+       }
+      ]
+     },
+     "2": {
+      "title": "Lower",
+      "items": [
+       {
+        "name": "Squat or hack squat",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Leg curl",
+        "detail": "3 x 10-12"
+       },
+       {
+        "name": "Leg extension",
+        "detail": "3 x 10-15"
+       },
+       {
+        "name": "Calf raise",
+        "detail": "3 x 10-15"
+       }
+      ]
+     },
+     "6": {
+      "title": "4 x 4 intervals",
+      "items": [
+       {
+        "name": "10 min easy",
+        "detail": ""
+       },
+       {
+        "name": "4 rounds: 4 min hard, 3 min easy between",
+        "detail": "Hard: only a few words"
+       },
+       {
+        "name": "5 min easy",
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     0,
+     2,
+     6
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a repeat that is no object beside a workout: the sessions' days, no last day",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "repeat": "every day",
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Incline bench, barbell or dumbbell",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Lat pulldown or assisted pull-ups",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "One-arm dumbbell row",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "Dumbbell shoulder press",
+        "detail": "2 x 8-12"
+       },
+       {
+        "name": "Lateral raise",
+        "detail": "2 x 12-15"
+       },
+       {
+        "name": "Curls and triceps pushdowns, back to back",
+        "detail": "2 x 10-12 each"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a repeat whose days are wrong beside a workout: the sessions' days",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "repeat": {
+   "days": [
+    9
+   ],
+   "until": null
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Incline bench, barbell or dumbbell",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Lat pulldown or assisted pull-ups",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "One-arm dumbbell row",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "Dumbbell shoulder press",
+        "detail": "2 x 8-12"
+       },
+       {
+        "name": "Lateral raise",
+        "detail": "2 x 12-15"
+       },
+       {
+        "name": "Curls and triceps pushdowns, back to back",
+        "detail": "2 x 10-12 each"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a repeat with no until beside a workout",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "repeat": {
+   "days": [
+    1
+   ]
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Incline bench, barbell or dumbbell",
+        "detail": "3 x 6-10"
+       },
+       {
+        "name": "Lat pulldown or assisted pull-ups",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "One-arm dumbbell row",
+        "detail": "3 x 8-12"
+       },
+       {
+        "name": "Dumbbell shoulder press",
+        "detail": "2 x 8-12"
+       },
+       {
+        "name": "Lateral raise",
+        "detail": "2 x 12-15"
+       },
+       {
+        "name": "Curls and triceps pushdowns, back to back",
+        "detail": "2 x 10-12 each"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a last day that is no date is refused, workout or not",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "repeat": {
+   "days": [
+    1
+   ],
+   "until": "2027-02-30"
+  },
+  "error": "repeat's until must be a date written YYYY-MM-DD"
+ },
+ {
+  "note": "a last day written another way is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "repeat": {
+   "days": [
+    1
+   ],
+   "until": "June 1"
+  },
+  "error": "repeat's until must be a date written YYYY-MM-DD"
+ },
+ {
+  "note": "a workout that is false is refused",
+  "workout": false,
+  "error": "workout must be an object"
+ },
+ {
+  "note": "a workout that is a list is refused",
+  "workout": [],
+  "error": "workout must be an object"
+ },
+ {
+  "note": "a workout that is text is refused",
+  "workout": "Upper",
+  "error": "workout must be an object"
+ },
+ {
+  "note": "a workout that is a number is refused",
+  "workout": 0,
+  "error": "workout must be an object"
+ },
+ {
+  "note": "a workout that is true is refused",
+  "workout": true,
+  "error": "workout must be an object"
+ },
+ {
+  "note": "a workout with no sessions is refused",
+  "workout": {},
+  "error": "workout needs at least one day's session"
+ },
+ {
+  "note": "sessions empty is refused",
+  "workout": {
+   "sessions": {}
+  },
+  "error": "workout needs at least one day's session"
+ },
+ {
+  "note": "sessions that are a list are refused",
+  "workout": {
+   "sessions": [
+    {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "workout needs at least one day's session"
+ },
+ {
+  "note": "sessions of null are refused",
+  "workout": {
+   "sessions": null
+  },
+  "error": "workout needs at least one day's session"
+ },
+ {
+  "note": "sessions that are text are refused",
+  "workout": {
+   "sessions": "Monday"
+  },
+  "error": "workout needs at least one day's session"
+ },
+ {
+  "note": "a day 7 is no weekday",
+  "workout": {
+   "sessions": {
+    "7": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "a day -1 is no weekday",
+  "workout": {
+   "sessions": {
+    "-1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "a day 01 is no weekday",
+  "workout": {
+   "sessions": {
+    "01": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "a day with a space is no weekday",
+  "workout": {
+   "sessions": {
+    " 1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "a day 1.0 is no weekday",
+  "workout": {
+   "sessions": {
+    "1.0": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "a day by name is no weekday",
+  "workout": {
+   "sessions": {
+    "mon": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "an empty day is no weekday",
+  "workout": {
+   "sessions": {
+    "": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "a day 10 is no weekday",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    },
+    "10": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "the days are checked before the sessions, in whatever order they come",
+  "workout": {
+   "sessions": {
+    "x": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    },
+    "1": null
+   }
+  },
+  "error": "a workout's day is a weekday from 0 (Sunday) to 6"
+ },
+ {
+  "note": "a session of null is refused",
+  "workout": {
+   "sessions": {
+    "1": null
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a session that is a list is refused",
+  "workout": {
+   "sessions": {
+    "1": []
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a session that is text is refused",
+  "workout": {
+   "sessions": {
+    "1": "Upper"
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a session that is true is refused",
+  "workout": {
+   "sessions": {
+    "1": true
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a refused session on any day refuses the workout",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Incline bench, barbell or dumbbell",
+       "detail": "3 x 6-10"
+      },
+      {
+       "name": "Lat pulldown or assisted pull-ups",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "One-arm dumbbell row",
+       "detail": "3 x 8-12"
+      },
+      {
+       "name": "Dumbbell shoulder press",
+       "detail": "2 x 8-12"
+      },
+      {
+       "name": "Lateral raise",
+       "detail": "2 x 12-15"
+      },
+      {
+       "name": "Curls and triceps pushdowns, back to back",
+       "detail": "2 x 10-12 each"
+      }
+     ]
+    },
+    "5": 5
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a title that is a number is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": 5,
+     "items": []
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a title that is a list is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": [
+      "Upper"
+     ],
+     "items": []
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "items that are text are refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": "Bench"
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "items that are an object are refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": {
+      "0": {
+       "name": "Bench",
+       "detail": "3 x 6-10"
+      }
+     }
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "an item that is text is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      "Bench"
+     ]
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "an item of null is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      null
+     ]
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "an item that is a list is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      [
+       "Bench",
+       "3 x 6-10"
+      ]
+     ]
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a name that is a number is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": 7,
+       "detail": "3 x 6-10"
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a detail that is true is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Bench",
+       "detail": true
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "a detail that is a number is refused",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Bench",
+       "detail": 3
+      }
+     ]
+    }
+   }
+  },
+  "error": "a workout's session must be an object with a title and items"
+ },
+ {
+  "note": "no title is Workout",
+  "workout": {
+   "sessions": {
+    "1": {
+     "items": [
+      {
+       "name": "Bench",
+       "detail": "3 x 6-10"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Workout",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a title of null is Workout",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": null,
+     "items": [
+      {
+       "name": "Bench",
+       "detail": "3 x 6-10"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Workout",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a title of spaces is Workout",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "   \t",
+     "items": [
+      {
+       "name": "Bench",
+       "detail": "3 x 6-10"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Workout",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "no items is a session with none",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Rest and stretch"
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Rest and stretch",
+      "items": []
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "items of null is a session with none",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Rest and stretch",
+     "items": null
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Rest and stretch",
+      "items": []
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "nothing at all is a session called Workout with nothing in it",
+  "workout": {
+   "sessions": {
+    "1": {}
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Workout",
+      "items": []
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "strings are trimmed",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "  Upper \n",
+     "items": [
+      {
+       "name": "  Bench\t",
+       "detail": " 3 x 6-10  "
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a missing detail or one of null is empty",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Bench"
+      },
+      {
+       "name": "Row",
+       "detail": null
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": ""
+       },
+       {
+        "name": "Row",
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a name or a detail missing or null is empty, and an item with no name is left out",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "detail": "3 x 8"
+      },
+      {
+       "name": null,
+       "detail": "x"
+      },
+      {
+       "name": "Bench",
+       "detail": "3 x 6-10"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "items whose names are only spaces are left out, whatever their detail",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "  ",
+       "detail": "3 x 8"
+      },
+      {
+       "name": "",
+       "detail": ""
+      },
+      {
+       "name": "Bench",
+       "detail": "3 x 6-10"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a session whose items all have no name has none",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": " "
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": []
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a title is cut to 60 characters",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+     "items": []
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "items": []
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a name is cut to 120 and a detail to 80",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+       "detail": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "detail": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "cut after it is trimmed",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "   TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT   ",
+     "items": []
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "items": []
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "cut after the trim may end in a space",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT Upper",
+     "items": []
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT ",
+      "items": []
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "lengths count characters, not halves of one",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋",
+     "items": [
+      {
+       "name": "💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪",
+       "detail": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋🏋",
+      "items": [
+       {
+        "name": "💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪💪",
+        "detail": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "Python's spaces are trimmed, U+FEFF is not",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "\u001cUpper 　",
+     "items": [
+      {
+       "name": "﻿Bench",
+       "detail": " 3 x 6-10\u001f"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "﻿Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "at most 20 items, counted after those with no name are left out",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Lots",
+     "items": [
+      {
+       "name": "",
+       "detail": ""
+      },
+      {
+       "name": "",
+       "detail": ""
+      },
+      {
+       "name": "",
+       "detail": ""
+      },
+      {
+       "name": "Thing 1",
+       "detail": "1"
+      },
+      {
+       "name": "Thing 2",
+       "detail": "2"
+      },
+      {
+       "name": "Thing 3",
+       "detail": "3"
+      },
+      {
+       "name": "Thing 4",
+       "detail": "4"
+      },
+      {
+       "name": "Thing 5",
+       "detail": "5"
+      },
+      {
+       "name": "Thing 6",
+       "detail": "6"
+      },
+      {
+       "name": "Thing 7",
+       "detail": "7"
+      },
+      {
+       "name": "Thing 8",
+       "detail": "8"
+      },
+      {
+       "name": "Thing 9",
+       "detail": "9"
+      },
+      {
+       "name": "Thing 10",
+       "detail": "10"
+      },
+      {
+       "name": "Thing 11",
+       "detail": "11"
+      },
+      {
+       "name": "Thing 12",
+       "detail": "12"
+      },
+      {
+       "name": "Thing 13",
+       "detail": "13"
+      },
+      {
+       "name": "Thing 14",
+       "detail": "14"
+      },
+      {
+       "name": "Thing 15",
+       "detail": "15"
+      },
+      {
+       "name": "Thing 16",
+       "detail": "16"
+      },
+      {
+       "name": "Thing 17",
+       "detail": "17"
+      },
+      {
+       "name": "Thing 18",
+       "detail": "18"
+      },
+      {
+       "name": "Thing 19",
+       "detail": "19"
+      },
+      {
+       "name": "Thing 20",
+       "detail": "20"
+      },
+      {
+       "name": "Thing 21",
+       "detail": "21"
+      },
+      {
+       "name": "Thing 22",
+       "detail": "22"
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Lots",
+      "items": [
+       {
+        "name": "Thing 1",
+        "detail": "1"
+       },
+       {
+        "name": "Thing 2",
+        "detail": "2"
+       },
+       {
+        "name": "Thing 3",
+        "detail": "3"
+       },
+       {
+        "name": "Thing 4",
+        "detail": "4"
+       },
+       {
+        "name": "Thing 5",
+        "detail": "5"
+       },
+       {
+        "name": "Thing 6",
+        "detail": "6"
+       },
+       {
+        "name": "Thing 7",
+        "detail": "7"
+       },
+       {
+        "name": "Thing 8",
+        "detail": "8"
+       },
+       {
+        "name": "Thing 9",
+        "detail": "9"
+       },
+       {
+        "name": "Thing 10",
+        "detail": "10"
+       },
+       {
+        "name": "Thing 11",
+        "detail": "11"
+       },
+       {
+        "name": "Thing 12",
+        "detail": "12"
+       },
+       {
+        "name": "Thing 13",
+        "detail": "13"
+       },
+       {
+        "name": "Thing 14",
+        "detail": "14"
+       },
+       {
+        "name": "Thing 15",
+        "detail": "15"
+       },
+       {
+        "name": "Thing 16",
+        "detail": "16"
+       },
+       {
+        "name": "Thing 17",
+        "detail": "17"
+       },
+       {
+        "name": "Thing 18",
+        "detail": "18"
+       },
+       {
+        "name": "Thing 19",
+        "detail": "19"
+       },
+       {
+        "name": "Thing 20",
+        "detail": "20"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "exactly 20 items are all kept",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Twenty",
+     "items": [
+      {
+       "name": "Thing 1",
+       "detail": ""
+      },
+      {
+       "name": "Thing 2",
+       "detail": ""
+      },
+      {
+       "name": "Thing 3",
+       "detail": ""
+      },
+      {
+       "name": "Thing 4",
+       "detail": ""
+      },
+      {
+       "name": "Thing 5",
+       "detail": ""
+      },
+      {
+       "name": "Thing 6",
+       "detail": ""
+      },
+      {
+       "name": "Thing 7",
+       "detail": ""
+      },
+      {
+       "name": "Thing 8",
+       "detail": ""
+      },
+      {
+       "name": "Thing 9",
+       "detail": ""
+      },
+      {
+       "name": "Thing 10",
+       "detail": ""
+      },
+      {
+       "name": "Thing 11",
+       "detail": ""
+      },
+      {
+       "name": "Thing 12",
+       "detail": ""
+      },
+      {
+       "name": "Thing 13",
+       "detail": ""
+      },
+      {
+       "name": "Thing 14",
+       "detail": ""
+      },
+      {
+       "name": "Thing 15",
+       "detail": ""
+      },
+      {
+       "name": "Thing 16",
+       "detail": ""
+      },
+      {
+       "name": "Thing 17",
+       "detail": ""
+      },
+      {
+       "name": "Thing 18",
+       "detail": ""
+      },
+      {
+       "name": "Thing 19",
+       "detail": ""
+      },
+      {
+       "name": "Thing 20",
+       "detail": ""
+      }
+     ]
+    }
+   }
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Twenty",
+      "items": [
+       {
+        "name": "Thing 1",
+        "detail": ""
+       },
+       {
+        "name": "Thing 2",
+        "detail": ""
+       },
+       {
+        "name": "Thing 3",
+        "detail": ""
+       },
+       {
+        "name": "Thing 4",
+        "detail": ""
+       },
+       {
+        "name": "Thing 5",
+        "detail": ""
+       },
+       {
+        "name": "Thing 6",
+        "detail": ""
+       },
+       {
+        "name": "Thing 7",
+        "detail": ""
+       },
+       {
+        "name": "Thing 8",
+        "detail": ""
+       },
+       {
+        "name": "Thing 9",
+        "detail": ""
+       },
+       {
+        "name": "Thing 10",
+        "detail": ""
+       },
+       {
+        "name": "Thing 11",
+        "detail": ""
+       },
+       {
+        "name": "Thing 12",
+        "detail": ""
+       },
+       {
+        "name": "Thing 13",
+        "detail": ""
+       },
+       {
+        "name": "Thing 14",
+        "detail": ""
+       },
+       {
+        "name": "Thing 15",
+        "detail": ""
+       },
+       {
+        "name": "Thing 16",
+        "detail": ""
+       },
+       {
+        "name": "Thing 17",
+        "detail": ""
+       },
+       {
+        "name": "Thing 18",
+        "detail": ""
+       },
+       {
+        "name": "Thing 19",
+        "detail": ""
+       },
+       {
+        "name": "Thing 20",
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "what is not a workout's is left out",
+  "workout": {
+   "sessions": {
+    "1": {
+     "title": "Upper",
+     "items": [
+      {
+       "name": "Bench",
+       "detail": "3 x 6-10",
+       "done": true,
+       "sets": 3
+      }
+     ],
+     "color": "red"
+    }
+   },
+   "note": "x"
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "1": {
+      "title": "Upper",
+      "items": [
+       {
+        "name": "Bench",
+        "detail": "3 x 6-10"
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     1
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a session for every weekday",
+  "workout": {
+   "sessions": {
+    "0": {
+     "title": "Day 0",
+     "items": [
+      {
+       "name": "Walk",
+       "detail": ""
+      }
+     ]
+    },
+    "1": {
+     "title": "Day 1",
+     "items": [
+      {
+       "name": "Walk",
+       "detail": ""
+      }
+     ]
+    },
+    "2": {
+     "title": "Day 2",
+     "items": [
+      {
+       "name": "Walk",
+       "detail": ""
+      }
+     ]
+    },
+    "3": {
+     "title": "Day 3",
+     "items": [
+      {
+       "name": "Walk",
+       "detail": ""
+      }
+     ]
+    },
+    "4": {
+     "title": "Day 4",
+     "items": [
+      {
+       "name": "Walk",
+       "detail": ""
+      }
+     ]
+    },
+    "5": {
+     "title": "Day 5",
+     "items": [
+      {
+       "name": "Walk",
+       "detail": ""
+      }
+     ]
+    },
+    "6": {
+     "title": "Day 6",
+     "items": [
+      {
+       "name": "Walk",
+       "detail": ""
+      }
+     ]
+    }
+   }
+  },
+  "repeat": {
+   "days": [
+    1
+   ],
+   "until": null
+  },
+  "want": {
+   "workout": {
+    "sessions": {
+     "0": {
+      "title": "Day 0",
+      "items": [
+       {
+        "name": "Walk",
+        "detail": ""
+       }
+      ]
+     },
+     "1": {
+      "title": "Day 1",
+      "items": [
+       {
+        "name": "Walk",
+        "detail": ""
+       }
+      ]
+     },
+     "2": {
+      "title": "Day 2",
+      "items": [
+       {
+        "name": "Walk",
+        "detail": ""
+       }
+      ]
+     },
+     "3": {
+      "title": "Day 3",
+      "items": [
+       {
+        "name": "Walk",
+        "detail": ""
+       }
+      ]
+     },
+     "4": {
+      "title": "Day 4",
+      "items": [
+       {
+        "name": "Walk",
+        "detail": ""
+       }
+      ]
+     },
+     "5": {
+      "title": "Day 5",
+      "items": [
+       {
+        "name": "Walk",
+        "detail": ""
+       }
+      ]
+     },
+     "6": {
+      "title": "Day 6",
+      "items": [
+       {
+        "name": "Walk",
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "repeat": {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "until": null
+   }
+  }
+ },
+ {
+  "note": "a refused workout is said before a refused repeat",
+  "workout": "Upper",
+  "repeat": {
+   "days": [],
+   "until": "soon"
+  },
+  "error": "workout must be an object"
+ }
+]

@@ -314,24 +314,29 @@ function taskItem(t){
     status: due && due < now ? 'overdue' : 'todo', score: null, grade: null, submitted_at: null, late: false,
     platform: 'My task', verifiable: false, url: null, folder: null, files: [], submitted_files: [],
     description_html: '', comments: [], notes: t.notes || '', is_task: true, course_id: t.course_id || 'personal',
-    created_at: t.created_at || '', pinned: pinnedTask(t), ...(t.repeat ? {repeat: t.repeat} : {})};
+    created_at: t.created_at || '', pinned: pinnedTask(t), ...(t.repeat ? {repeat: t.repeat} : {}), ...(t.workout ? {workout: t.workout} : {})};
 }
 // ---- daily tasks ----
 // A task that repeats (its repeat: the weekdays it is on, 0 for Sunday, and a last day or none) is
 // not in the list by a date. Each day it is on, it shows fresh under Daily as an item of that day
 // alone: its id is the task's with the day ("task:ab12cd34@2026-11-23"), so its ✓ is that day's
 // and the next day's starts unticked. On its other days, and once its last day has passed, it
-// waits among the done (Show done), where it can still be edited or deleted.
+// waits among the done (Show done), where it can still be edited or deleted. A workout (its workout:
+// a session for each weekday it is on, "workouts" below) is named on its days for the day's session,
+// "Gym · Upper", and carries that session.
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const repeatOf = t => t?.repeat && Array.isArray(t.repeat.days) && t.repeat.days.length ? t.repeat : null;
 let shownDay = dayKey();     // the day the list was last built for
+// A workout's session of a weekday, or null: one that reads as a session (its items a list).
+const sessionOf = (t, wd) => { const s = t?.workout?.sessions?.[wd]; return s && typeof s === 'object' && Array.isArray(s.items) ? s : null; };
 function dailyItem(a){
   const r = repeatOf(a);
   if (!r) return a;
   const today = new Date(), day = dayKey(today);
   const ended = !!r.until && r.until < day, on = !ended && r.days.includes(today.getDay());
+  const session = on ? sessionOf(a, today.getDay()) : null;
   return {...a, task_id: a.id, id: on ? `${a.id}@${day}` : a.id, daily: true, off: !on, ended, due_at: null, all_day: false,
-    status: on ? 'todo' : 'rest', platform: 'Daily', pinned: false};
+    status: on ? 'todo' : 'rest', platform: 'Daily', pinned: false, ...(session ? {name: `${a.name} · ${session.title || 'Workout'}`, session} : {})};
 }
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // "Every day", "Weekdays", "Mon, Wed, Fri"; long: with its last day.
@@ -503,12 +508,12 @@ function row(a){
   const s = eff(a), nf = (a.files?.length || 0), m = !!marks[a.id], drag = draggable(a);
   return `<div class="row" data-id="${esc(a.id)}"${drag ? ' draggable="true"' : ''}>${drag ? GRIP : ''}
     <span class="chip">${dot(a.course)}${esc(a.course.short || a.course.name)}</span>
-    <button type="button" class="name" data-drawer="${esc(a.id)}">${esc(a.name)}${a.daily ? streakBadge(a) : ''}${nf ? `<small>📎 ${nf}</small>` : ''}${a.late ? '<small>late</small>' : ''}${a.due_changed_from ? '<small>📅 date changed</small>' : ''}</button>
+    <button type="button" class="name" data-drawer="${esc(a.id)}">${esc(a.name)}${a.daily ? streakBadge(a) : ''}${workoutCount(a)}${nf ? `<small>📎 ${nf}</small>` : ''}${a.late ? '<small>late</small>' : ''}${a.due_changed_from ? '<small>📅 date changed</small>' : ''}</button>
     <span class="plat">${esc(a.platform)}</span>
     <span class="due">${a.daily ? esc(repeatText(a.repeat)) : fmtDue(a.due_at, false, a.all_day)}</span>
     <span class="pill s-${s}" title="${esc(PILL_TIP[s] || '')}">${esc(pillText(a, s))}</span>
     ${canMark(a) ? `<button class="check ${m ? 'on' : ''}" data-mark="${esc(a.id)}" title="${m ? 'Unmark' : 'Mark as done'}" aria-label="${m ? 'Unmark' : 'Mark as done'}">✓</button>` : '<span></span>'}
-  </div>`;
+  </div>${workoutUnder(a)}`;
 }
 
 const byDue = (x, y) => (x.due_at ? new Date(x.due_at) : Infinity) - (y.due_at ? new Date(y.due_at) : Infinity);
@@ -518,13 +523,17 @@ const pinnedItem = a => a.is_task && pinnedTask(a);
 const listOrder = (x, y) => (pinnedItem(y) - pinnedItem(x)) || byDue(x, y)
   || (pinnedItem(x) ? String(x.created_at).localeCompare(String(y.created_at)) : 0);
 
+// Today's workout stays in the list once it is done, its checklist folded under it ("workouts"): the
+// learner sees the day's training was done, and the list does not jump under a finger that has
+// just checked the last exercise.
+const keptDone = a => a.daily && !!a.session;
 function visible(){
-  return a => state.showDone || !isDone(a) || needsAttention(a);
+  return a => state.showDone || !isDone(a) || needsAttention(a) || keptDone(a);
 }
 // Show done, quietly at the end of a list: "Show 8 done" for the done items it leaves out of it,
 // "Hide done" once they show. Nothing when there are none to show.
 function doneToggle(items){
-  const hidden = items.filter(a => isDone(a) && !needsAttention(a)).length;
+  const hidden = items.filter(a => isDone(a) && !needsAttention(a) && !keptDone(a)).length;
   if (!state.showDone && !hidden) return '';
   return `<button type="button" class="done-toggle" id="doneToggle">${state.showDone ? 'Hide done' : `Show ${hidden} done`}</button>`;
 }
@@ -598,10 +607,22 @@ function stats(){
     <div class="stat"><b>${D.new_files?.length || 0}</b><span>New files in the last day</span></div>
   </div>`;
 }
+// On a phone the first screen is the list's: the four tiles leave the list for the sync row above
+// it, where they share one compact row with the last sync (bar.js puts that there), in place of a
+// row of their own and two rows of tiles (dashboard.html, "A phone"). They are drawn with the list
+// as everywhere, and moved; a wider window takes them back at the next drawing.
+const STAT_ROW = matchMedia('(max-width: 640px)');
+function placeStats(){
+  const row = $('#syncrow'), tiles = $('#main > .stats');
+  if (!row) return;
+  for (const old of row.querySelectorAll(':scope > .stats')) if (old !== tiles) old.remove();
+  if (tiles && STAT_ROW.matches) row.prepend(tiles);
+}
+STAT_ROW.addEventListener?.('change', () => render());
 
 // The control with keyboard focus, as selectors that find it again once it is drawn anew: itself,
 // else (it went, say an assignment just marked done) the same control on the next row, or the last.
-const FOCUS_KEYS = ['data-mark', 'data-drawer', 'data-course', 'data-edit-task', 'data-delete-task', 'id'];
+const FOCUS_KEYS = ['data-mark', 'data-sub', 'data-fold', 'data-drawer', 'data-course', 'data-edit-task', 'data-delete-task', 'id'];
 function focusKey(within){
   const el = document.activeElement;
   if (!el || el === document.body || !within.contains(el)) return null;
@@ -646,6 +667,7 @@ function render(){
   // are drawn anew in place: a ✓ far down the list sent the page back to its top.
   const x = window.scrollX, y = window.scrollY;
   main.innerHTML = stats() + (view === 'courses' ? coursesView(vis) : upcomingView(vis));
+  placeStats();
   markEmoji(main);
   phoneRender();
   refocus(main, key);
@@ -795,6 +817,7 @@ function openDrawer(id, fromKeyboard = false){
     </div>
     ${a.folder && REMOTE ? `<div class="note">${folderLink(a.folder)}</div>` : ''}
     ${markNote(a, s)}
+    ${workoutBlock(a)}
     ${a.daily ? streakBlock(a) : ''}
     ${a.is_task && a.notes ? `<h4>Notes</h4><div class="comment">${esc(a.notes)}</div>` : ''}
     ${a.submitted_at ? `<h4>Submission</h4><div>Submitted ${esc(fmtDue(a.submitted_at, true))}${a.late ? ' (late)' : ''}</div>` : ''}
@@ -864,6 +887,8 @@ async function setMark(id, done, as){
 }
 const unsavedMark = {};   // id → the step of a ✓ whose save has not answered yet
 function toggleMark(id){
+  // A workout's own ✓ checks or clears its checklist with it ("workouts").
+  if (byId[id]?.daily && byId[id].session) return toggleWorkout(id);
   const done = !marks[id], a = byId[id], was = marks[id] || null, before = unsavedMark[id];
   // The step and the toast's Undo are there right away (an undo asked for before the server answers
   // waits for it); setMark swaps in an error toast if the save fails, and the step goes.
@@ -994,6 +1019,7 @@ function openTaskForm(id){
   $('#tRepeat').checked = !!r;
   for (const box of taskDialog.querySelectorAll('[name="tDay"]')) box.checked = r ? r.days.includes(+box.value) : true;
   $('#tUntil').value = r?.until || '';
+  showWorkout(t);
   showRepeat();
   taskDialog.showModal();
   // (Back closes it on a phone, "on a phone": also where a dialog does not say it opened.)
@@ -1004,11 +1030,139 @@ function openTaskForm(id){
 // The form shows the days and the last day of a task that repeats, or the date and the pin of one
 // that does not.
 function showRepeat(){
-  const on = $('#tRepeat').checked;
+  const on = $('#tRepeat').checked, workout = on && $('#tWorkout').checked;
   $('#tRepeatBox').hidden = !on;
   $('#tOnce').hidden = on;
+  // A workout's days are its sessions' ("a workout in the task form").
+  $('#tDays').hidden = workout;
+  $('#tWorkoutBox').hidden = !workout;
 }
 $('#tRepeat').addEventListener('change', showRepeat);
+// ---- a workout in the task form ----
+// "A workout", under "Repeat it every day", makes the task a workout ("workouts"): a plan for each
+// weekday takes the place of the days to choose, a session's title and its exercises, each a name
+// and a detail ("3 x 6-10"). The days with a session are the days it shows on; a day left empty is
+// a rest day. A new workout starts from an empty week, and a saved one is changed here the same
+// way. Each day folds to one line that says its session, so the week reads at a glance on a phone.
+// Made here rather than in dashboard.html: it is all this file's.
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];       // a training week reads from Monday
+const WORKOUT_ITEMS = 20;                       // server.py's WORKOUT_ITEMS
+let wkWeek = {}, wkOpen = new Set();            // the plan being edited, by weekday, and its days open
+const wkPick = document.createElement('label');
+wkPick.className = 'pin-check';
+wkPick.innerHTML = '<input id="tWorkout" type="checkbox"> A workout<span class="hint">A plan for each day of the week: the session and its exercises, checked off one by one. The last one checked marks the day done.</span>';
+$('#tRepeat').closest('label').after(wkPick);
+const wkBox = document.createElement('div');
+wkBox.className = 't-workout';
+wkBox.id = 'tWorkoutBox';
+wkBox.hidden = true;
+wkBox.setAttribute('role', 'group');
+wkBox.setAttribute('aria-label', 'The week');
+$('#tDays').after(wkBox);
+const wkNamed = s => s.items.filter(i => i.name.trim());
+const wkHas = s => !!s && (!!s.title.trim() || wkNamed(s).length > 0);
+function wkSummary(d){
+  const s = wkWeek[d];
+  if (!wkHas(s)) return 'Rest';
+  const n = wkNamed(s).length;
+  return `${s.title.trim() || 'Workout'}${n ? ` · ${n} ${n === 1 ? 'exercise' : 'exercises'}` : ''}`;
+}
+// A day's Add and "Same as…", which lists the other days with a session as they are now.
+function wkTools(d){
+  const s = wkWeek[d], day = WEEKDAYS[d], others = WEEK_ORDER.filter(o => o !== d && wkHas(wkWeek[o]));
+  return `<div class="wk-tools"><button type="button" class="btn small" data-wk-add${s.items.length >= WORKOUT_ITEMS ? ' disabled' : ''}>Add an exercise</button>${others.length ? `<select data-wk-copy aria-label="Copy another day's session to ${day}"><option value="">Same as…</option>${others.map(o => `<option value="${o}">${WEEKDAYS[o]}: ${esc(wkSummary(o))}</option>`).join('')}</select>` : ''}</div>`;
+}
+const wkRetool = but => { for (const o of WEEK_ORDER) if (o !== but) wkBox.querySelector(`.wk-day[data-day="${o}"] .wk-tools`).outerHTML = wkTools(o); };
+function wkDay(d){
+  const s = wkWeek[d] ||= {title: '', items: []}, day = WEEKDAYS[d];
+  return `<details class="wk-day" data-day="${d}"${wkOpen.has(d) ? ' open' : ''}><summary><b>${day}</b><span class="wk-sum">${esc(wkSummary(d))}</span></summary>
+    <div class="wk-body">
+      <label>Session<input data-wk="title" maxlength="60" placeholder="e.g. Upper. Empty for a rest day" value="${esc(s.title)}"></label>
+      ${s.items.length ? `<ol class="wk-rows">${s.items.map((it, n) => `<li><input data-wk="name" data-n="${n}" maxlength="120" placeholder="Exercise" aria-label="${day}, exercise ${n + 1}" value="${esc(it.name)}"><input data-wk="detail" data-n="${n}" maxlength="80" placeholder="3 x 8-12" aria-label="${day}, exercise ${n + 1}: sets and reps" value="${esc(it.detail)}"><button type="button" class="wk-x" data-wk-remove="${n}" aria-label="Remove ${esc(it.name.trim() || `exercise ${n + 1}`)}" title="Remove">×</button></li>`).join('')}</ol>` : ''}
+      ${wkTools(d)}
+    </div></details>`;
+}
+const wkDraw = () => { wkBox.innerHTML = WEEK_ORDER.map(wkDay).join(''); markEmoji(wkBox); };
+// One day drawn again (an exercise added or removed, a day copied), focus on what follows it.
+function wkRedraw(d, focus){
+  wkOpen.add(d);
+  wkBox.querySelector(`.wk-day[data-day="${d}"]`).outerHTML = wkDay(d);
+  const el = wkBox.querySelector(`.wk-day[data-day="${d}"]`);
+  markEmoji(el);
+  // The other days' "Same as…" lists name this one as it is now.
+  wkRetool(d);
+  if (focus) el.querySelector(focus)?.focus();
+}
+wkBox.addEventListener('input', e => {
+  const f = e.target.dataset.wk, d = +e.target.closest('.wk-day')?.dataset.day;
+  if (!f || !wkWeek[d]) return;
+  if (f === 'title') wkWeek[d].title = e.target.value; else wkWeek[d].items[+e.target.dataset.n][f] = e.target.value;
+  e.target.closest('.wk-day').querySelector('.wk-sum').textContent = wkSummary(d);
+  wkUnsaid();
+  wkRetool(d);
+});
+wkBox.addEventListener('click', e => {
+  const d = +e.target.closest('.wk-day')?.dataset.day, s = wkWeek[d];
+  wkUnsaid();
+  if (!s) return;
+  if (e.target.closest('[data-wk-add]') && s.items.length < WORKOUT_ITEMS) {
+    s.items.push({name: '', detail: ''});
+    wkRedraw(d, `[data-wk="name"][data-n="${s.items.length - 1}"]`);
+  }
+  const x = e.target.closest('[data-wk-remove]');
+  if (x) { const n = +x.dataset.wkRemove; s.items.splice(n, 1); wkRedraw(d, s.items.length ? `[data-wk-remove="${Math.min(n, s.items.length - 1)}"]` : '[data-wk-add]'); }
+});
+wkBox.addEventListener('change', e => {
+  wkUnsaid();
+  if (!e.target.matches('[data-wk-copy]') || e.target.value === '') return;
+  const d = +e.target.closest('.wk-day').dataset.day, from = wkWeek[+e.target.value];
+  wkWeek[d] = {title: from.title, items: from.items.map(i => ({...i}))};
+  wkRedraw(d, '[data-wk="title"]');
+});
+// A day opened or folded by hand stays so while the form is drawn again.
+wkBox.addEventListener('toggle', e => { const d = +e.target.dataset.day; if (e.target.open) wkOpen.add(d); else wkOpen.delete(d); }, true);
+// The plan as it is sent: the days with a session, each exercise with a name.
+function formWorkout(){
+  const sessions = {};
+  for (const d of WEEK_ORDER) {
+    const s = wkWeek[d];
+    if (wkHas(s)) sessions[d] = {title: s.title.trim(), items: wkNamed(s).map(i => ({name: i.name.trim(), detail: i.detail.trim()}))};
+  }
+  return {sessions};
+}
+// The form opened: the task's plan, or an empty week.
+function showWorkout(t){
+  const sessions = t?.workout?.sessions || {};
+  wkWeek = Object.fromEntries(WEEK_ORDER.map(d => [d, {title: sessions[d]?.title || '', items: (sessions[d]?.items || []).map(i => ({name: i.name, detail: i.detail || ''}))}]));
+  wkOpen = new Set();
+  $('#tWorkout').checked = !!t?.workout;
+  wkDraw();
+}
+// Ticked, a workout repeats, and an empty week opens at its first day; the repeat taken off takes
+// the workout with it.
+$('#tWorkout').addEventListener('change', () => {
+  wkUnsaid();
+  if ($('#tWorkout').checked) {
+    $('#tRepeat').checked = true;
+    if (!WEEK_ORDER.some(d => wkHas(wkWeek[d]))) { wkOpen.add(WEEK_ORDER[0]); wkDraw(); }
+  }
+  showRepeat();
+});
+$('#tRepeat').addEventListener('change', () => { if (!$('#tRepeat').checked) $('#tWorkout').checked = false; wkUnsaid(); showRepeat(); });
+// Saved with no day's session: said on the first day, opened. The form holds its Save while a field
+// says something, so the saying is taken back at any change to the week, on whichever day, and to
+// the repeat or the workout ticked: Monday's title (which may be folded or hidden by then) never
+// keeps the form from saving a week that now has a session.
+const wkUnsaid = () => wkBox.querySelectorAll('[data-wk="title"]').forEach(i => i.setCustomValidity(''));
+function noSession(){
+  const d = WEEK_ORDER[0];
+  if (!wkOpen.has(d)) wkRedraw(d);
+  const title = wkBox.querySelector(`.wk-day[data-day="${d}"] [data-wk="title"]`);
+  title.setCustomValidity('Give at least one day a session.');
+  title.reportValidity();
+}
+// ---- end of a workout in the task form ----
 // A day chosen (or the repeat taken off) answers "choose at least one day".
 taskDialog.addEventListener('change', e => { if (e.target.matches?.('#tRepeat, [name="tDay"]')) taskDialog.querySelector('[name="tDay"]').setCustomValidity(''); });
 function refreshTasks(next){
@@ -1045,12 +1199,15 @@ async function saveTask(e){
   if (!name) return $('#tName').focus();
   const date = $('#tDate').value, time = $('#tTime').value;
   const days = [...taskDialog.querySelectorAll('[name="tDay"]:checked')].map(b => +b.value);
-  const repeat = $('#tRepeat').checked ? {days, until: $('#tUntil').value || null} : null;
+  // A workout shows on the days of its sessions ("a workout in the task form").
+  const workout = $('#tRepeat').checked && $('#tWorkout')?.checked ? formWorkout() : null;
+  if (workout && !Object.keys(workout.sessions).length) return noSession();
+  const repeat = $('#tRepeat').checked ? {days: workout ? Object.keys(workout.sessions).map(Number) : days, until: $('#tUntil').value || null} : null;
   // Said on the days themselves: a toast would lie under the form.
   const firstDay = taskDialog.querySelector('[name="tDay"]');
-  firstDay.setCustomValidity(repeat && !days.length ? 'Choose at least one day for it to show on.' : '');
-  if (repeat && !days.length) return firstDay.reportValidity();
-  const body = repeat ? {name, course_id: $('#tCourse').value, notes: $('#tNotes').value, due_at: null, all_day: false, pinned: false, repeat}
+  firstDay.setCustomValidity(repeat && !repeat.days.length ? 'Choose at least one day for it to show on.' : '');
+  if (repeat && !repeat.days.length) return firstDay.reportValidity();
+  const body = repeat ? {name, course_id: $('#tCourse').value, notes: $('#tNotes').value, due_at: null, all_day: false, pinned: false, repeat, ...(workout ? {workout} : {})}
     : {name, course_id: $('#tCourse').value, notes: $('#tNotes').value,
       due_at: date ? new Date(`${date}T${time || '23:59'}`).toISOString() : null, all_day: !!date && !time,
       pinned: $('#tPinned').checked};
@@ -1248,7 +1405,7 @@ function markStep(label, id, was){
 // and the ✓ of a deleted task was never taken away), or deletes the one the step added. Only while
 // the stored task is still as the step left it. The server stamps each save (updated_at), which is
 // not something you set, so it is not compared.
-const TASK_FIELDS = ['name', 'course_id', 'due_at', 'all_day', 'notes', 'created_at', 'repeat'];
+const TASK_FIELDS = ['name', 'course_id', 'due_at', 'all_day', 'notes', 'created_at', 'repeat', 'workout'];
 const sameTask = (a, b) => !a || !b ? !a && !b : pinnedTask(a) === pinnedTask(b) && TASK_FIELDS.every(k => same(a[k], b[k]));
 const taskEdit = (was, now) => sameTask({...was, pinned: pinnedTask(now)}, now)
   ? `${pinnedTask(now) ? 'pinned' : 'unpinned'} “${now.name}”` : `edited “${now.name}”`;
@@ -1272,6 +1429,138 @@ function taskStep(label, id, was, now){
   return step;
 }
 // ---- end of undo and redo ----
+
+// ---- workouts ----
+// A task with a workout (server.py, "workouts") shows on each of its days as the day's session,
+// "Gym · Upper" (dailyItem), and the things to do in that session are a checklist: under its row
+// while the day's workout is not done, folded once it is, and in the drawer. Each thing checked is
+// an ordinary mark under the day's item id and its place, "<task id>@<day>~<n>" (n counts from 0
+// in that day's session), and the day's own ✓ is the workout done, which its run of days counts as
+// any daily ✓. So the last thing checked marks the day, and one unchecked takes the day's ✓ away;
+// the item's own ✓ checks every thing and marks the day, and taken away clears them. Each of those
+// is one change: one toast, and one step to undo. No request is new: each mark is saved as any ✓
+// is, one after another. The Mac's server takes away the checks of days more than a week past
+// (server.py, tidy_daily): the day's ✓ is what lasts.
+const subId = (id, n) => `${id}~${n}`;
+const isSub = id => id.includes('~');
+// The things of the day's session, or null for an item that is no workout today.
+const workoutItems = a => a?.daily && a.session ? a.session.items : null;
+const subsOf = a => (workoutItems(a) || []).map((_, n) => subId(a.id, n));
+const countText = a => `${subsOf(a).filter(id => marks[id]).length} of ${workoutItems(a).length}`;
+// Folded or open by the learner's own hand, by item: kept while the page is open, whatever the
+// day's state would say.
+const wkFolded = new Map();
+function checklist(a){
+  return `<ul class="wk-list">${workoutItems(a).map((it, n) => {
+    const id = subId(a.id, n), on = !!marks[id];
+    return `<li><button type="button" class="wk-item${on ? ' on' : ''}" data-sub="${esc(id)}" aria-pressed="${on}"${WRITE ? '' : ' disabled'}><span class="wk-box" aria-hidden="true">✓</span><span class="wk-text"><span class="wk-name">${esc(it.name)}</span>${it.detail ? `<span class="wk-detail">${esc(it.detail)}</span>` : ''}</span></button></li>`;
+  }).join('')}</ul>`;
+}
+// On the row: how far today's session has got.
+const workoutCount = a => workoutItems(a)?.length ? `<small class="wk-count">${countText(a)}</small>` : '';
+// Under the row: the checklist, open until the day is done, with a bar of its things in its summary.
+function workoutUnder(a){
+  const items = workoutItems(a);
+  if (!items?.length) return '';
+  const folded = wkFolded.has(a.id) ? wkFolded.get(a.id) : !!marks[a.id];
+  const bar = items.map((_, n) => `<i${marks[subId(a.id, n)] ? ' class="on"' : ''}></i>`).join('');
+  return `<details class="wk-under"${folded ? '' : ' open'}><summary data-fold="${esc(a.id)}"><span class="wk-title">${esc(a.session.title || 'Workout')}</span><span class="wk-bar" aria-hidden="true">${bar}</span><span class="wk-of">${countText(a)}</span></summary>${checklist(a)}</details>`;
+}
+// In the drawer: the same checklist, never folded.
+const workoutBlock = a => workoutItems(a)?.length ? `<h4>${esc(a.session.title || 'Workout')} · ${countText(a)}</h4>${checklist(a)}` : '';
+// The order a change's marks are saved in: the day's ✓ taken away first and made last, so that a
+// save that fails part way never leaves the day done beside a thing unchecked.
+const inOrder = list => [...list.filter(c => !isSub(c.id) && !c.done), ...list.filter(c => isSub(c.id)), ...list.filter(c => !isSub(c.id) && c.done)];
+// The marks of one change ({id, done, as}: as, a mark put back as it was), saved one after another
+// as one: the page shows them all at once, and takes the server's marks once the last is answered
+// (an answer between would hold only those before it). Others still on their way stay as the page
+// shows them, as in took(). It answers the marks after the last, or false when one failed: those
+// not saved yet are put back as they were.
+async function saveMarks(list, a, token){
+  const prev = {};
+  for (const c of list) {
+    prev[c.id] = marks[c.id];
+    if (c.done) marks[c.id] = {marked_at: c.as?.marked_at || new Date().toISOString()}; else delete marks[c.id];
+    unsavedMark[c.id] = token;
+  }
+  refresh();
+  let stored = null, at = 0;
+  const take = next => {
+    for (const c of list) if (unsavedMark[c.id] === token) delete unsavedMark[c.id];
+    const m = {...next};
+    for (const id in unsavedMark) { if (marks[id]) m[id] = marks[id]; else delete m[id]; }
+    marks = m;
+    refresh();
+  };
+  try {
+    for (; at < list.length; at++) stored = await backend.mark(list[at].id, list[at].done, a, list[at].as);
+  } catch {
+    // What was saved stays (the last answer holds it); the rest is as it was.
+    for (const c of list.slice(at)) { if (prev[c.id]) marks[c.id] = prev[c.id]; else delete marks[c.id]; }
+    take(stored || marks);
+    toast("Couldn't save. Check your connection and try again.");
+    return false;
+  }
+  take(stored);
+  return stored;
+}
+// One change to a workout's marks, as a step: was and now, each mark before and after (null for
+// none). Its way back asks what is stored first, and goes only while every one of them is still as
+// the step left it, as a single ✓'s does (markStep).
+function marksStep(label, a, ids, was){
+  const step = {label, ids, was, now: null};
+  const pick = from => Object.fromEntries(ids.map(id => [id, from[id] || null]));
+  const go = async (to, from, side, o) => {
+    let stored;
+    try { stored = await backend.marks(); } catch { return {ok: false, why: 'failed'}; }
+    marks = stored;
+    if (ids.some(id => (stored[id]?.marked_at || null) !== (from[id]?.marked_at || null))) { refresh(); return {ok: false, why: 'conflict'}; }
+    const list = inOrder(ids.map(id => ({id, done: !!to[id], as: to[id] || undefined})));
+    const left = await saveMarks(list, byId[a.id] || a, step);
+    if (!left) return {ok: false, why: 'failed'};
+    // Asked to take the day's ✓ away, and the server's answer still holds it: it was not taken back.
+    if (list.some(c => !c.done && left[c.id])) return {ok: false, why: 'kept'};
+    step[side] = pick(left);
+    if (o?.refocus) focusMark(a.id);
+    return {ok: true};
+  };
+  step.pick = pick;
+  step.undo = o => go(step.was, step.now, 'was', o);
+  step.redo = o => go(step.now, step.was, 'now', o);
+  return step;
+}
+// list: the marks to change, in any order; say: the toast's words, asked once the page shows them.
+function changeMarks(a, list, label, say){
+  if (!list.length) return;
+  const ids = list.map(c => c.id), step = marksStep(label, a, ids, Object.fromEntries(ids.map(id => [id, marks[id] || null])));
+  const saved = saveMarks(inOrder(list), a, step);
+  addStep(step, saved.then(stored => { if (stored) step.now = step.pick(stored); return !!stored; }));
+  toast(say(), offerStep(step));
+}
+const doneWords = a => { const run = streakOf(a, 1).current; return `Workout done: “${a.name}”${run ? ` · ${runWords(run)}` : ''}`; };
+// A thing checked or unchecked: with it, the day's ✓ when it is the last, or its taking away.
+function toggleSub(sub){
+  const cut = sub.lastIndexOf('~'), id = sub.slice(0, cut), n = +sub.slice(cut + 1), a = byId[id], item = workoutItems(a)?.[n];
+  if (!item || !WRITE) return;
+  const done = !marks[sub], last = done && subsOf(a).every(s => s === sub || marks[s]);
+  const list = [{id: sub, done}, ...(done ? (last && !marks[id] ? [{id, done: true}] : []) : marks[id] ? [{id, done: false}] : [])];
+  changeMarks(a, list, `${done ? 'checked' : 'unchecked'} “${item.name}”`,
+    () => last ? doneWords(a) : `${done ? 'Checked' : 'Unchecked'} “${item.name}” · ${countText(a)}`);
+}
+// The item's own ✓: every thing checked and the day marked, or all of it cleared.
+function toggleWorkout(id){
+  const a = byId[id], done = !marks[id];
+  const list = [{id, done}, ...subsOf(a).filter(s => !marks[s] === done).map(s => ({id: s, done}))];
+  changeMarks(a, list, done ? `marked “${a.name}” done` : `unmarked “${a.name}”`, () => done ? doneWords(a) : `Unmarked “${a.name}”`);
+}
+document.addEventListener('click', e => {
+  const sub = e.target.closest('[data-sub]');
+  if (sub) { e.preventDefault(); return toggleSub(sub.dataset.sub); }
+  // Folded or opened by hand: kept so, through the list's next drawing.
+  const fold = e.target.closest('summary[data-fold]');
+  if (fold) wkFolded.set(fold.dataset.fold, fold.parentElement.open);
+});
+// ---- end of workouts ----
 
 // ---- sync now ----
 // Never on a public copy: syncs run on the Mac, which has your Canvas login.

@@ -570,6 +570,8 @@ def add_tasks(courses, now):
             "pinned": bool(t["pinned"]) if "pinned" in t else not t.get("due_at"),
             # A task that repeats (server.py clean_repeat): the page shows it on its days.
             **({"repeat": t["repeat"]} if isinstance(t.get("repeat"), dict) else {}),
+            # And a workout's sessions (server.py clean_workout): the page names its item and lists them.
+            **({"workout": t["workout"]} if isinstance(t.get("workout"), dict) else {}),
         })
     if personal["assignments"]:
         courses.append(personal)
@@ -578,11 +580,12 @@ def add_tasks(courses, now):
 # ---------- daily tasks: their ✓ marks, for a page with nothing but data.js ----------
 
 # A daily task's ✓ is a mark under "<task id>@<day>", and the days server.py has folded away are in
-# its ledger, "<task id>@done" (server.py, fold_marks). No assignment has such an id, so nothing
-# below looks at them; they are baked into data.js as they are, so that a page with no server (it
-# was opened from disk), or one whose server has not answered yet, shows today's ✓ and the run of
-# days. Only what the page reads of each: the time, and a ledger's days.
-DAILY_MARK = re.compile(r"task:[a-z0-9]{8,32}@(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|done)")
+# its ledger, "<task id>@done" (server.py, fold_marks); a thing checked in a workout is a mark under
+# "<task id>@<day>~<n>" (server.py, "workouts"). No assignment has such an id, so nothing below
+# looks at them; they are baked into data.js as they are, so that a page with no server (it was
+# opened from disk), or one whose server has not answered yet, shows today's ✓, the run of days
+# and how far today's workout has got. Only what the page reads of each: the time, and a ledger's days.
+DAILY_MARK = re.compile(r"task:[a-z0-9]{8,32}@(?:[0-9]{4}-[0-9]{2}-[0-9]{2}(?:~[0-9]{1,2})?|done)")
 
 
 def daily_marks(marks):
