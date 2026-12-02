@@ -2320,8 +2320,8 @@ console.log(JSON.stringify(out));
         self.assertEqual(self.out["text"], ["Every day", "Mon, Wed, Fri", "Weekdays", "Weekends", "Tue, Thu, until … 2031"])
 
     def test_the_list_keeps_it_under_daily_and_is_built_again_on_a_new_day(self):
-        self.assertIn("const order = ['Daily','My tasks','Needs attention','Today','Tomorrow','Next 7 days','Later','No due date','Earlier'];", JS)
-        self.assertIn("if (a.daily) { G['Daily'].push(a); continue; }", JS)
+        self.assertIn("const order = ['Daily','My tasks','Needs attention','Today','Tomorrow','Next 7 days','Later','No due date','Earlier','Done today'];", JS)
+        self.assertIn("if (a.daily) { G[doneToday(a) ? 'Done today' : 'Daily'].push(a); continue; }", JS)
         self.assertIn("if (dayKey() === shownDay || !D || dialogOpen()) return;", JS)
         self.assertIn("setInterval(newDay, 60000);", JS)
         # Edit and Delete are the task's, whatever day's item the drawer shows.

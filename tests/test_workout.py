@@ -489,6 +489,33 @@ console.log(JSON.stringify({shown: [gym, read, essay, open].map(a => !!vis(a)), 
         self.assertIn("Show 2 done", out["toggle"])
 
 
+@unittest.skipUnless(td.NODE, "needs Node to run dashboard.js")
+class DoneTodayTest(unittest.TestCase):
+    """A daily task done today leaves the top of the list for Done today at its end; one not done,
+    or not on today, stays under Daily."""
+
+    def test_done_dailies_go_to_the_end(self):
+        DONE = "const doneToday = a => !!a.daily && !a.off && isDone(a);"
+        self.assertIn(DONE, td.JS)
+        out = td.run_node(r"""
+const isDone = a => !!a.done, needsAttention = () => false, pinnedItem = () => false;
+const byDue = () => 0, listOrder = () => 0, dayDiff = () => 0, D = {generated_at: 'x'};
+const doneToggle = () => '', row = a => `[${a.name}]`;
+""" + DONE + "\n" + td.source_of("function upcomingView(vis){") + r"""
+var all = [
+  {name: 'Gym', daily: true, off: false, done: true, created_at: '1'},
+  {name: 'Read', daily: true, off: false, done: false, created_at: '2'},
+  {name: 'Rest', daily: true, off: true, done: true, created_at: '3'},
+  {name: 'Essay', due_at: '2026-12-02T12:00:00Z', done: false},
+];
+const html = upcomingView(() => true);
+console.log(JSON.stringify({heads: [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map(m => m[1]), html}));
+""")
+        self.assertEqual(out["heads"], ["Daily · 2", "Today · 1", "Done today · 1"])
+        self.assertLess(out["html"].index("[Essay]"), out["html"].index("[Gym]"))
+        self.assertLess(out["html"].index("[Read]"), out["html"].index("[Rest]"))
+
+
 class PageSourceTest(unittest.TestCase):
     """Where the checklist and the form's workout sit in the page's code and its styles."""
 

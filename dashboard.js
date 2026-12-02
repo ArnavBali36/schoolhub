@@ -524,9 +524,11 @@ const listOrder = (x, y) => (pinnedItem(y) - pinnedItem(x)) || byDue(x, y)
   || (pinnedItem(x) ? String(x.created_at).localeCompare(String(y.created_at)) : 0);
 
 // Today's workout stays in the list once it is done, its checklist folded under it ("workouts"): the
-// learner sees the day's training was done, and the list does not jump under a finger that has
-// just checked the last exercise.
+// learner sees the day's training was done. It goes from the top of the list to its end, under Done
+// today, with any other daily task done today that Show done shows ("done today").
 const keptDone = a => a.daily && !!a.session;
+// A daily task on today whose ✓ for today is in: out of the way, at the end of the list.
+const doneToday = a => !!a.daily && !a.off && isDone(a);
 function visible(){
   return a => state.showDone || !isDone(a) || needsAttention(a) || keptDone(a);
 }
@@ -539,11 +541,12 @@ function doneToggle(items){
 }
 
 function upcomingView(vis){
-  const order = ['Daily','My tasks','Needs attention','Today','Tomorrow','Next 7 days','Later','No due date','Earlier'];
+  const order = ['Daily','My tasks','Needs attention','Today','Tomorrow','Next 7 days','Later','No due date','Earlier','Done today'];
   const G = Object.fromEntries(order.map(k => [k, []]));
   for (const a of all.filter(vis)) {
     // Today's own, first: what repeats, fresh each day ("daily tasks").
-    if (a.daily) { G['Daily'].push(a); continue; }
+    // Done for today, it leaves the top for the end of the list ("done today").
+    if (a.daily) { G[doneToday(a) ? 'Done today' : 'Daily'].push(a); continue; }
     if (pinnedItem(a)) { G['My tasks'].push(a); continue; }
     if (needsAttention(a)) { G['Needs attention'].push(a); continue; }
     if (!a.due_at) { G['No due date'].push(a); continue; }
@@ -553,7 +556,7 @@ function upcomingView(vis){
   G['Needs attention'].sort((x, y) => byDue(y, x));
   G['Earlier'].sort((x, y) => byDue(y, x));
   G['My tasks'].sort(listOrder);
-  G['Daily'].sort((x, y) => (x.off - y.off) || String(x.created_at).localeCompare(String(y.created_at)));
+  for (const k of ['Daily', 'Done today']) G[k].sort((x, y) => (x.off - y.off) || String(x.created_at).localeCompare(String(y.created_at)));
   for (const k of ['Today','Tomorrow','Next 7 days','Later']) G[k].sort(byDue);
   const html = order.filter(k => G[k].length).map(k =>
     `<section class="group"><h2>${k} · ${G[k].length}</h2><div class="list">${G[k].map(row).join('')}</div></section>`).join('');
@@ -567,7 +570,7 @@ function coursesView(vis){
     const open = all.filter(a => a.course === c && !isDone(a)).length;
     return `<button type="button" data-course="${esc(c.id)}" class="${c === cur ? 'on' : ''}"${c === cur ? ' aria-current="true"' : ''}>${dot(c)}<span>${esc(c.short || c.name)}</span><span class="n">${open || ''}</span></button>`;
   }).join('');
-  const list = all.filter(a => a.course === cur && vis(a)).sort(listOrder);
+  const list = all.filter(a => a.course === cur && vis(a)).sort((x, y) => (doneToday(x) - doneToday(y)) || listOrder(x, y));
   const mats = (cur.materials || []).map(m => `<details class="mod"><summary>${esc(m.name)} <span class="muted">· ${m.items.length}</span></summary><ul>${
     m.items.map(it => it.path
       ? `<li>${linked(esc(it.name), it.path)} <span class="muted">${size(it.size)}</span></li>`

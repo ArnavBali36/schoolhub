@@ -231,8 +231,10 @@ are the days it shows on. Change the plan later in the same form (the drawer's *
 
 - On its days the item under **Daily** is named for the day's session ("Gym · Upper"), says how far
   it has got ("3 of 6") and has its checklist on a tray under the row, open until the workout is
-  done and folded once it is (a tap on the tray's line folds or opens it). Done, it stays in the
-  list for the rest of the day, unlike other ticked items, which wait under **Show done**. The
+  done and folded once it is (a tap on the tray's line folds or opens it). Done, it leaves the top
+  of the list for **Done today** at its very end, where it stays for the rest of the day, unlike
+  other ticked items, which wait under **Show done** (and with Show done, the other daily tasks
+  done today are there with it). By course puts it after the course's other items. The
   drawer has the same checklist. On a phone each exercise is a full-width line, 44 px tall, easy to
   tick mid-set.
 - The last exercise checked marks the day done: that is the day's ✓, so the workout counts in the
