@@ -580,6 +580,13 @@ dialog.task::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(3px);
 /* The list of keys (the ? key, and the Mac app's Help menu): groups in two columns, each key at
    the right of what it does. */
 dialog.task.keys{width:min(720px,calc(100% - 32px))}
+/* A question with its answers as buttons, one under another (planner.js, askTime). */
+@media (min-width:781px){dialog.task.ask{width:min(380px,calc(100% - 32px))}}
+.ask-in{padding:24px;display:grid;gap:12px}
+.ask-in h3{margin:0;font:350 22px/1.25 var(--font-rounded);letter-spacing:-.02em}
+.ask-in .hint{margin:0}
+.ask-choices{display:grid;gap:8px;margin-top:6px}
+.ask-choices .btn{min-height:44px}
 .keys-cols{columns:2 250px;column-gap:36px}
 .keys-cols section{padding-bottom:14px;break-inside:avoid}
 .keys-cols h4{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--muted)}
@@ -1499,6 +1506,17 @@ dialog.task .wk-tools select{flex:1;width:auto;min-width:0;max-width:260px}
     <p class="form-err" id="bErr" role="alert" hidden></p>
     <div class="buttons"><button type="button" class="btn danger" id="bDelete">Delete</button><span class="grow"></span><button type="button" class="btn" id="bCancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
   </form>
+</dialog>
+<dialog class="task ask" id="timeDialog" aria-labelledby="tdHeading" aria-describedby="tdText">
+  <div class="ask-in">
+    <h3 id="tdHeading">Move it?</h3>
+    <p class="hint" id="tdText">Days you have changed on their own keep their own time.</p>
+    <div class="ask-choices">
+      <button type="button" class="btn primary" id="tdDay">Only this day</button>
+      <button type="button" class="btn" id="tdAll">Every time</button>
+      <button type="button" class="btn" id="tdCancel">Cancel</button>
+    </div>
+  </div>
 </dialog>
 <dialog class="task week" id="weekDialog" aria-labelledby="wHeading">
   <form id="weekForm" autocomplete="off" novalidate>

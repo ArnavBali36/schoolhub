@@ -19,7 +19,8 @@
   // timeline's room divided by the hours shown, never under MIN_HOUR_PX (only then does it scroll).
   const MIN_HOUR_PX = 22;
   const DENSE_HOUR_PX = 30;      // under this the hour labels thin out and the half-hour lines go
-  const MIN_BLOCK_PX = 20;       // a block is never drawn shorter, whatever its length
+  const MIN_BLOCK_PX = 20;       // a block is never drawn shorter, whatever its length…
+  const SQUEEZE_PX = 16;         // …except down to this, to end where the next one starts ("place")
   const NARROW_COL_PX = 70;      // a column narrower than this shows only the kind's icon
   const ROOMY_PX = 275;          // a block wider than this has its icon in a bubble and a chip (dashboard.html's "@container pblock" line of 260 px, and the block's 15 px of padding)
   const FREE_MIN = 90;           // a free stretch between two blocks at least this long gets a card that says so
@@ -846,17 +847,28 @@
   // running past the hours is cut at their edge (cutTop, cutBottom; its text keeps its real times),
   // none is shorter than MIN_BLOCK_PX, and one that would then run past the end of the day is moved
   // up to end there. Blocks share the width where they are drawn over each other, which a short
-  // block drawn taller than its time can be.
+  // block drawn taller than its time can be; but not for a few pixels of that alone: one that ends
+  // when the next starts ("Breakfast 7:30–8" over "Study 8–9:30", the learner 2026-12-02) is laid
+  // out by its time, and drawn only down to the block under it, never shorter than SQUEEZE_PX.
+  // Shorter than that it could not be read, so it keeps its height and the two share the width.
   function place(list, lo, hi, px){
     const H = (hi - lo) / 60 * px, y = m => (Math.max(lo, Math.min(hi, m)) - lo) / 60 * px;
     for (const e of list) {
-      const top = y(e.start);
-      e.h = Math.max(MIN_BLOCK_PX, y(e.end) - top - 2);
+      const top = y(e.start), real = y(e.end) - top - 2;
+      e.h = Math.max(MIN_BLOCK_PX, real);
+      e.fit = Math.min(e.h, Math.max(SQUEEZE_PX, real));   // the least it may be cut to
       e.top = Math.max(0, Math.min(top, H - e.h));
       e.cutTop = e.start < lo;
       e.cutBottom = e.end > hi;
     }
-    layout(list, e => [e.top, e.top + e.h + 1]);
+    layout(list, e => [e.top, e.top + e.fit + 1]);
+    // A block drawn taller than its time stops 2 px over the first block under it in its width.
+    const across = (a, b) => a.col / a.cols < (b.col + 1) / b.cols && b.col / b.cols < (a.col + 1) / a.cols;
+    for (const e of list) {
+      if (e.h <= e.fit) continue;
+      const under = list.filter(f => f !== e && f.top > e.top && across(e, f)).map(f => f.top);
+      if (under.length) e.h = Math.max(e.fit, Math.min(e.h, Math.min(...under) - e.top - 2));
+    }
     return list;
   }
   // The free stretches of FREE_MIN minutes or more between two of the blocks place() drew, and where
@@ -1367,6 +1379,52 @@
   }
   // A block's new time from a drag (mode: 'move', or the edge that was dragged). A meal's or a
   // repeating block's changes that date only.
+  // A repeating block or a meal moved or resized on the timeline asks first: only this day, or
+  // every time it comes (the learner, 2026-12-02: "ask if it's just this one or if I want to change
+  // the future ones too"). Until the answer it stays drawn where it was put; Cancel, Esc, Back or a
+  // tap outside puts it back. A one-off block has only its day, and moves at once.
+  const T = Object.fromEntries(['timeDialog', 'tdHeading', 'tdDay', 'tdAll', 'tdCancel'].map(id => [id, document.getElementById(id)]));
+  let asking = null;       // {date, entry, start, end, mode} while the question is open
+  function askTime(date, entry, start, end, mode){
+    if (entry.ref.startsWith('block:') || !T.timeDialog) return commitTime(date, entry, start, end, mode);
+    asking = {date, entry, start, end, mode};
+    T.tdHeading.textContent = `${mode === 'move' ? 'Move' : 'Change'} ${named(entry)} to ${range(start, end)}?`;
+    T.tdDay.textContent = `Only ${isToday(date) ? 'today' : shortDate(date)}`;
+    T.tdAll.textContent = entry.series ? 'Every time it repeats' : `Every ${wdName(date)}`;
+    T.timeDialog.showModal();
+    T.tdDay.focus();
+  }
+  function answerTime(how){
+    const a = asking;
+    asking = null;
+    if (T.timeDialog?.open) T.timeDialog.close();
+    if (!a) return;
+    if (how === 'day') commitTime(a.date, a.entry, a.start, a.end, a.mode);
+    else if (how === 'all') { if (!setEvery(a.date, a.entry, a.start, a.end)) render(); }
+    else render();
+  }
+  if (T.timeDialog) {
+    T.tdDay.onclick = () => answerTime('day');
+    T.tdAll.onclick = () => answerTime('all');
+    T.tdCancel.onclick = () => answerTime(null);
+    T.timeDialog.addEventListener('click', e => { if (e.target === T.timeDialog) answerTime(null); });
+    // Closed another way (Esc, the phone's Back): put back.
+    T.timeDialog.addEventListener('close', () => { if (asking) answerTime(null); });
+  }
+  // A block's or a meal's time set for every time it comes (its series, or its weekday's), and the
+  // date's own time taken away; other dates' own times stay. The undo's step, or null.
+  function setEvery(date, e, start, end){
+    const {ref} = e, wd = wdOf(date), every = e.series ? 'every time it repeats' : 'every ' + wdName(date);
+    const name = e.kind === 'meal' ? MEAL_NAME[e.meal] : e.title;
+    const undo = record(`set ${named({kind: e.kind, title: name})} to ${range(start, end)} ${every}`, date, ref, () => {
+      const set = t => { if (!t) return false; Object.assign(t, {start: toTime(start), end: toTime(end)}); };
+      if (e.series) editSeries(v => set(v.blocks.find(b => 'repeat:' + b.id === ref)));
+      else editWeek(wd, w => set(e.kind === 'meal' ? w.meals[e.meal] : w.blocks.find(b => 'repeat:' + b.id === ref)));
+      editDay(date, v => { const h = holder(v, ref); delete h.start; delete h.end; });
+    });
+    if (undo) SH.toast(`${name} is ${range(start, end)} ${every} now`, undo);
+    return undo;
+  }
   function commitTime(date, entry, start, end, mode){
     const how = mode === 'move' ? `moved ${named(entry)} to ${clock(start)}` : `resized ${named(entry)} to ${range(start, end)}`;
     const undo = record(how, date, entry.ref, () => editDay(date, v => {
@@ -1569,7 +1627,7 @@
     // the pointer, the browser sends the click to the grid. The keyboard's click still reaches it.
     suppressClick();
     if (!d.moved) return openDetails(d.entry, d.el);
-    if (d.start !== d.entry.start || d.end !== d.entry.end) commitTime(shown, d.entry, d.start, d.end, d.mode);
+    if (d.start !== d.entry.start || d.end !== d.entry.end) askTime(shown, d.entry, d.start, d.end, d.mode);
     else render();
   });
   grid.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(true); });
@@ -2101,18 +2159,11 @@
     const start = readTime(F.bStart, false), end = readTime(F.bEnd, true);
     const bad = spanError(start, end);
     if (bad) return showErr(F.bErr, bad, F.bEnd);
-    const {date, ref} = ed, wd = wdOf(date), every = ed.series ? 'every time it repeats' : 'every ' + wdName(date);
-    const undo = record(`set ${named(ed.kind === 'meal' ? {kind: 'meal', title: MEAL_NAME[ed.meal]} : ed)} to ${range(start, end)} ${every}`, date, ref, () => {
-      const set = t => { if (!t) return false; Object.assign(t, {start: toTime(start), end: toTime(end)}); };
-      if (ed.series) editSeries(v => set(v.blocks.find(b => 'repeat:' + b.id === ref)));
-      else editWeek(wd, w => set(ed.kind === 'meal' ? w.meals[ed.meal] : w.blocks.find(b => 'repeat:' + b.id === ref)));
-      editDay(date, v => { const h = holder(v, ref); delete h.start; delete h.end; });
-    });
+    setEvery(ed.date, ed, start, end);
     // The button goes with the note: focus stays in the dialog, on the start time.
     F.bChanged.hidden = true;
     F.bStart.focus();
     showErr(F.bErr, '');
-    SH.toast(`${ed.kind === 'meal' ? MEAL_NAME[ed.meal] : ed.title} is ${range(start, end)} ${every} now`, undo);
   }
   if (F.blockDialog) {
     F.blockForm.addEventListener('submit', e => { e.preventDefault(); saveEditor(); });

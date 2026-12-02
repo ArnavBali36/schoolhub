@@ -1509,9 +1509,38 @@ console.log(JSON.stringify({{
   free22: freeGaps(place({json.dumps(spaced)}, 300, 1440, 22)).map(g => [g.from, g.to, g.h >= 22]),
   freeUnder: freeGaps(place({json.dumps(spaced + [{"ref": "long", "start": 540, "end": 1050}])}, 300, 1440, 36)),
   freeShort: freeGaps(place([{{ref: 'a', start: 540, end: 600}}, {{ref: 'b', start: 689, end: 749}}], 300, 1440, 36)),
+  touch37: pick(place([{{ref: 'meal', start: 450, end: 480}}, {{ref: 'study', start: 480, end: 570}}], 300, 1440, 37)),
+  touch34: pick(place([{{ref: 'meal', start: 450, end: 480}}, {{ref: 'study', start: 480, end: 570}}], 300, 1440, 34)),
+  alone37: pick(place([{{ref: 'meal', start: 450, end: 480}}], 300, 1440, 37)),
 }}));
 """
         cls.lay = run_node(layout_script)
+
+    def test_a_block_ending_as_the_next_starts_is_not_put_beside_it(self):
+        # Breakfast 7:30-8 over Study 8-9:30 (the learner, 2026-12-02): 30 minutes is under
+        # MIN_BLOCK_PX at these hours, yet the two keep the whole width, breakfast cut to end 2 px
+        # over Study, never under SQUEEZE_PX.
+        for key, h in (("touch37", 16.5), ("touch34", 16)):
+            meal, study = self.lay[key]["meal"], self.lay[key]["study"]
+            self.assertEqual((meal["cols"], study["cols"], meal["col"], study["col"]), (1, 1, 0, 0), key)
+            self.assertEqual(meal["h"], h, key)
+            self.assertLessEqual(meal["top"] + meal["h"], study["top"], key)
+        # With nothing under it, it keeps its least height.
+        self.assertEqual(self.lay["alone37"]["meal"]["h"], 20)
+        # A block too short to read when cut still shares the width (call 1-1:15 over next 1:15).
+        self.assertEqual(self.lay["placed22"]["call"]["cols"], 2)
+
+    def test_a_repeating_block_moved_asks_this_day_or_every_time(self):
+        # Dropped at a new time, a repeating block or a meal asks first; a one-off block moves at once.
+        self.assertIn("askTime(shown, d.entry, d.start, d.end, d.mode);", PLANNER)
+        self.assertIn("if (entry.ref.startsWith('block:') || !T.timeDialog) return commitTime(date, entry, start, end, mode);", PLANNER)
+        self.assertIn("T.tdAll.textContent = entry.series ? 'Every time it repeats' : `Every ${wdName(date)}`;", PLANNER)
+        # Closed without an answer, it goes back; the editor's "Use this time every…" is the same change.
+        self.assertIn("T.timeDialog.addEventListener('close', () => { if (asking) answerTime(null); });", PLANNER)
+        self.assertIn("    setEvery(ed.date, ed, start, end);\n", PLANNER)
+        html = (REPO / "dashboard.html").read_text(encoding="utf-8")
+        for id_ in ("timeDialog", "tdHeading", "tdDay", "tdAll", "tdCancel"):
+            self.assertIn(f'id="{id_}"', html)
 
     def test_meals_merge_date_over_week_over_defaults(self):
         today, nxt, monday = self.out["today"], self.out["next"], self.out["monday"]

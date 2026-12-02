@@ -188,6 +188,9 @@ before the deploy.
   right edge at their due time, such as "11:59 PM · HW 5". All-day ones sit in a strip under the
   header. Clicking one opens its drawer, as in the list.
 - **Blocks** sit in absolute position by time, and blocks that overlap share the width side by side.
+  One that only touches the next (Breakfast 7:30-8 over Study 8-9:30) does not, even where its time
+  is shorter than the least height a block is drawn at (20 px): it is drawn down to 2 px over the
+  next, never under 16 px. Too short for that, the two still share the width.
   Each kind has its own colour from the theme's tokens, and its name is written on it, so colour is
   never the only cue (the colours, and how the kind is told, changed on 2026-11-11: see "soft cells,
   vivid bars" below):
@@ -209,6 +212,11 @@ before the deploy.
   - **Resize:** drag its top or bottom edge, which has a resize handle and cursor.
   - The block shows its new times while moving. It saves on release, and Esc during a drag puts it
     back.
+  - A repeating block or a meal moved or resized asks first (2026-12-02): **Only Thu, Dec 3** (that
+    date's own time, as before), **Every Thursday** (a weekday's block or meal: the week's time) or
+    **Every time it repeats** (a block of the series: the series' time), or **Cancel**, which puts it
+    back, as Esc, Back or a tap outside do. Either way other dates' own times stay. A one-off block
+    moves at once.
 - **Dragging work in** (HTML5 drag and drop, desktop):
   - every open assignment or task row in the left list can be dragged, with a grip shown on hover;
   - dropping it on a block adds it as a `work` item;
